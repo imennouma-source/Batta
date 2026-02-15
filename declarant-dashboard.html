@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tableau de Bord Déclarant - Hack for Hope</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#003d7a',
+                        secondary: '#f5f7fa',
+                        accent: '#e8f1f8',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+       
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .line-clamp-2 {
+            overflow: hidden;
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 2;
+        }
+
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 50;
+            padding: 1rem;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        @keyframes wave {
+            0%, 100% { transform: scaleY(0.3); }
+            50% { transform: scaleY(1); }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .pulse-animation {
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+
+        .recording-wave {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            height: 24px;
+        }
+
+        .recording-wave span {
+            width: 4px;
+            height: 100%;
+            background-color: #ef4444;
+            border-radius: 4px;
+            animation: wave 1s ease-in-out infinite;
+        }
+
+        .recording-wave span:nth-child(2) { animation-delay: 0.1s; }
+        .recording-wave span:nth-child(3) { animation-delay: 0.2s; }
+        .recording-wave span:nth-child(4) { animation-delay: 0.3s; }
+        .recording-wave span:nth-child(5) { animation-delay: 0.4s; }
+
+        .microphone-btn {
+            transition: all 0.3s ease;
+        }
+       
+        .microphone-btn.recording {
+            background: linear-gradient(145deg, #dc2626, #b91c1c) !important;
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(239, 68, 68, 0.5);
+        }
+
+        /* Style pour les aperçus d'images */
+        .preview-image {
+            max-width: 100px;
+            max-height: 100px;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 2px solid #e5e7eb;
+        }
+
+        .upload-area {
+            border: 2px dashed #cbd5e1;
+            transition: all 0.3s ease;
+        }
+
+        .upload-area:hover {
+            border-color: #003d7a;
+            background-color: #f8fafc;
+        }
+
+        .upload-area.dragover {
+            border-color: #003d7a;
+            background-color: #e8f1f8;
+            transform: scale(1.02);
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-white">
+    <!-- Header -->
+    <header class="bg-white border-b-2 border-gray-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h1 class="text-3xl text-primary font-medium">Tableau de Bord Déclarant</h1>
+                    <p class="text-gray-600 mt-1">Signaler et suivre les incidents de protection de l'enfance</p>
+                </div>
+                <a href="index.html" class="px-4 py-2 text-primary hover:bg-blue-50 rounded-xl border-2 border-blue-200 font-medium">
+                    Déconnexion
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Action Banner -->
+        <div class="bg-gradient-to-r from-primary to-blue-700 text-white p-8 rounded-2xl mb-8 shadow-lg">
+            <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+                <div class="flex-1">
+                    <h3 class="text-2xl mb-2">Créer un nouveau signalement</h3>
+                    <p class="text-blue-100">
+                        Signalez toute préoccupation concernant le bien-être, la sécurité ou la protection d'un enfant. Votre signalement sera traité avec confidentialité et bienveillance.
+                    </p>
+                </div>
+                <button onclick="openNewReportModal()" class="bg-white text-primary hover:bg-blue-50 rounded-xl shadow-lg px-8 py-3 whitespace-nowrap font-medium">
+                    <svg class="w-5 h-5 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                    </svg>
+                    Nouveau Signalement
+                </button>
+            </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+            <div class="bg-white p-6 rounded-2xl shadow-md">
+                <p class="text-sm text-gray-600 mb-1">Total des signalements</p>
+                <p class="text-3xl text-primary font-medium" id="totalReports">0</p>
+            </div>
+            <div class="bg-yellow-50 border-yellow-200 p-6 rounded-2xl shadow-md border-2">
+                <p class="text-sm text-yellow-800 mb-1">En attente</p>
+                <p class="text-3xl text-yellow-800 font-medium" id="pendingReports">0</p>
+            </div>
+            <div class="bg-blue-50 border-blue-200 p-6 rounded-2xl shadow-md border-2">
+                <p class="text-sm text-blue-800 mb-1">En cours</p>
+                <p class="text-3xl text-blue-800 font-medium" id="inReviewReports">0</p>
+            </div>
+            <div class="bg-green-50 border-green-200 p-6 rounded-2xl shadow-md border-2">
+                <p class="text-sm text-green-800 mb-1">Clôturés</p>
+                <p class="text-3xl text-green-800 font-medium" id="closedReports">0</p>
+            </div>
+        </div>
+
+        <!-- My Reports -->
+        <div class="bg-white p-6 rounded-2xl shadow-md">
+            <h3 class="text-xl mb-4 text-primary font-medium">Mes signalements</h3>
+            <div id="reportsList" class="space-y-4">
+                <!-- Les signalements seront chargés dynamiquement ici -->
+            </div>
+            <div id="noReports" class="text-center py-8 text-gray-500 hidden">
+                Aucun signalement pour le moment. Créez votre premier signalement !
+            </div>
+        </div>
+    </main>
+
+    <!-- Toast Container -->
+    <div id="toastContainer" class="fixed top-4 right-4 z-50 space-y-2"></div>
+
+    <!-- Modal Container -->
+    <div id="modalContainer"></div>
+
+    <script>
+        // ==================== CONFIGURATION ====================
+        const STORAGE_KEY = 'childProtectionReports';
+        let reports = [];
+
+        // ==================== CHARGEMENT DES DONNÉES ====================
+        function loadReports() {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) {
+                try {
+                    reports = JSON.parse(saved);
+                } catch (e) {
+                    reports = [];
+                }
+            } else {
+                // Données de démonstration
+                reports = [
+                    {
+                        id: 'INC-2026-001',
+                        incidentType: 'health',
+                        urgencyLevel: 'critical',
+                        childName: 'Sarah M.',
+                        allegedPerson: 'Oncle David',
+                        village: 'Village Gammarth',
+                        description: "L'enfant se plaint de douleurs abdominales persistantes et montre des signes de malnutrition. Nécessite une attention médicale immédiate.",
+                        media: [],
+                        status: 'pending',
+                        date: '2026-02-10T10:30:00.000Z',
+                        anonymous: false
+                    },
+                    {
+                        id: 'INC-2026-003',
+                        incidentType: 'neglect',
+                        urgencyLevel: 'medium',
+                        childName: 'Émilie R.',
+                        allegedPerson: '',
+                        village: 'Village Gammarth',
+                        description: "L'enfant arrive fréquemment en retard à l'école sans repas adéquats ni soins d'hygiène appropriés.",
+                        media: [],
+                        status: 'in-review',
+                        date: '2026-02-05T14:20:00.000Z',
+                        anonymous: false
+                    },
+                    {
+                        id: 'INC-2026-006',
+                        incidentType: 'educational',
+                        urgencyLevel: 'low',
+                        childName: 'Lucas B.',
+                        allegedPerson: '',
+                        village: 'Village Akouda',
+                        description: "L'enfant a manqué 15 jours d'école ce mois-ci sans raison valable. La famille pourrait avoir besoin de soutien.",
+                        media: [],
+                        status: 'in-review',
+                        date: '2026-02-11T09:15:00.000Z',
+                        anonymous: false
+                    }
+                ];
+                saveReports();
+            }
+            updateReportsDisplay();
+            updateStats();
+        }
+
+        function saveReports() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(reports));
+            updateReportsDisplay();
+            updateStats();
+        }
+
+        function updateStats() {
+            const total = reports.length;
+            const pending = reports.filter(r => r.status === 'pending').length;
+            const inReview = reports.filter(r => r.status === 'in-review').length;
+            const closed = reports.filter(r => r.status === 'closed').length;
+
+            document.getElementById('totalReports').textContent = total;
+            document.getElementById('pendingReports').textContent = pending;
+            document.getElementById('inReviewReports').textContent = inReview;
+            document.getElementById('closedReports').textContent = closed;
+        }
+
+        function updateReportsDisplay() {
+            const reportsList = document.getElementById('reportsList');
+            const noReports = document.getElementById('noReports');
+
+            if (reports.length === 0) {
+                reportsList.innerHTML = '';
+                noReports.classList.remove('hidden');
+                return;
+            }
+
+            noReports.classList.add('hidden');
+           
+            // Trier par date (plus récent d'abord)
+            const sortedReports = [...reports].sort((a, b) => new Date(b.date) - new Date(a.date));
+           
+            reportsList.innerHTML = sortedReports.map(report => {
+                const statusColors = {
+                    'pending': 'bg-yellow-100 text-yellow-800',
+                    'in-review': 'bg-blue-100 text-blue-800',
+                    'closed': 'bg-green-100 text-green-800'
+                };
+               
+                const urgencyColors = {
+                    'critical': 'bg-red-100 text-red-800',
+                    'medium': 'bg-yellow-100 text-yellow-800',
+                    'low': 'bg-gray-100 text-gray-800'
+                };
+
+                const urgencyLabels = {
+                    'critical': 'Critique',
+                    'medium': 'Moyen',
+                    'low': 'Faible'
+                };
+
+                const typeLabels = {
+                    'health': 'Santé',
+                    'behavior': 'Comportement',
+                    'violence': 'Violence',
+                    'neglect': 'Négligence',
+                    'emotional': 'Émotionnel',
+                    'educational': 'Éducatif'
+                };
+
+                const statusLabels = {
+                    'pending': 'En attente',
+                    'in-review': 'En cours',
+                    'closed': 'Clôturé'
+                };
+
+                const date = new Date(report.date).toLocaleDateString('fr-FR', {
+                    month: 'short',
+                    day: 'numeric',
+                    year: 'numeric'
+                });
+
+                return `
+                    <div class="border-2 border-gray-200 rounded-xl p-5 hover:shadow-md transition-shadow">
+                        <div class="flex items-start justify-between gap-4 mb-3">
+                            <div class="flex-1">
+                                <div class="flex items-center gap-2 mb-2 flex-wrap">
+                                    <span class="font-medium text-primary">${report.id}</span>
+                                    <span class="px-3 py-1 rounded-full text-xs font-medium bg-red-100 text-red-800">${typeLabels[report.incidentType] || report.incidentType}</span>
+                                    <span class="px-3 py-1 rounded-full text-xs font-medium ${urgencyColors[report.urgencyLevel]}">${urgencyLabels[report.urgencyLevel]}</span>
+                                    ${report.media && report.media.length > 0 ? `
+                                        <span class="px-3 py-1 rounded-full text-xs font-medium bg-purple-100 text-purple-800">
+                                            📎 ${report.media.length} fichier${report.media.length > 1 ? 's' : ''}
+                                        </span>
+                                    ` : ''}
+                                </div>
+                                <p class="text-sm mb-2">
+                                    <span class="font-medium">Enfant:</span> ${report.childName}
+                                </p>
+                                <p class="text-sm text-gray-600 line-clamp-2">
+                                    ${report.description}
+                                </p>
+                            </div>
+                            <span class="px-3 py-1 rounded-full text-xs font-medium ${statusColors[report.status]}">
+                                ${statusLabels[report.status]}
+                            </span>
+                        </div>
+                        <div class="flex items-center justify-between text-xs text-gray-600">
+                            <span>Soumis: ${date}</span>
+                            <span>${report.village}</span>
+                        </div>
+                        ${report.media && report.media.length > 0 ? `
+                            <div class="mt-3 flex gap-2">
+                                ${report.media.slice(0, 3).map(media => `
+                                    ${media.type.startsWith('image/') ?
+                                        `<img src="${media.data}" class="preview-image" alt="Média">` :
+                                        `<video src="${media.data}" class="preview-image" controls></video>`
+                                    }
+                                `).join('')}
+                                ${report.media.length > 3 ? `<span class="text-xs text-gray-500">+${report.media.length - 3} autres</span>` : ''}
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ==================== GESTION DES FICHIERS ====================
+        let selectedFiles = [];
+
+        function setupFileUpload() {
+            const fileInput = document.getElementById('fileInput');
+            const uploadArea = document.getElementById('uploadArea');
+            const filePreview = document.getElementById('filePreview');
+           
+            if (!fileInput || !uploadArea || !filePreview) return;
+
+            // Gestion du drag & drop
+            uploadArea.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                uploadArea.classList.add('dragover');
+            });
+
+            uploadArea.addEventListener('dragleave', () => {
+                uploadArea.classList.remove('dragover');
+            });
+
+            uploadArea.addEventListener('drop', (e) => {
+                e.preventDefault();
+                uploadArea.classList.remove('dragover');
+                const files = Array.from(e.dataTransfer.files);
+                handleFiles(files);
+            });
+
+            // Gestion du clic pour sélectionner
+            uploadArea.addEventListener('click', () => {
+                fileInput.click();
+            });
+
+            fileInput.addEventListener('change', (e) => {
+                const files = Array.from(e.target.files);
+                handleFiles(files);
+            });
+        }
+
+        function handleFiles(files) {
+            const filePreview = document.getElementById('filePreview');
+           
+            // Filtrer les fichiers (images et vidéos)
+            const validFiles = files.filter(file =>
+                file.type.startsWith('image/') || file.type.startsWith('video/')
+            );
+
+            if (validFiles.length === 0) {
+                showToast('error', 'Seules les images et vidéos sont acceptées');
+                return;
+            }
+
+            // Limiter à 5 fichiers maximum
+            if (selectedFiles.length + validFiles.length > 5) {
+                showToast('error', 'Maximum 5 fichiers autorisés');
+                return;
+            }
+
+            // Lire chaque fichier
+            validFiles.forEach(file => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    selectedFiles.push({
+                        name: file.name,
+                        type: file.type,
+                        data: e.target.result,
+                        size: file.size
+                    });
+                   
+                    // Mettre à jour l'aperçu
+                    updateFilePreview();
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function updateFilePreview() {
+            const filePreview = document.getElementById('filePreview');
+            const uploadArea = document.getElementById('uploadArea');
+           
+            if (!filePreview || !uploadArea) return;
+
+            if (selectedFiles.length === 0) {
+                filePreview.innerHTML = '';
+                uploadArea.classList.remove('hidden');
+                return;
+            }
+
+            uploadArea.classList.add('hidden');
+           
+            filePreview.innerHTML = `
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm font-medium text-gray-700">Fichiers sélectionnés (${selectedFiles.length}/5)</span>
+                        <button onclick="clearAllFiles()" class="text-xs text-red-500 hover:text-red-700">
+                            Tout supprimer
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
+                        ${selectedFiles.map((file, index) => `
+                            <div class="relative group">
+                                ${file.type.startsWith('image/') ?
+                                    `<img src="${file.data}" class="w-full h-24 object-cover rounded-lg border-2 border-gray-200">` :
+                                    `<video src="${file.data}" class="w-full h-24 object-cover rounded-lg border-2 border-gray-200"></video>`
+                                }
+                                <button onclick="removeFile(${index})" class="absolute top-1 right-1 bg-red-500 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs opacity-0 group-hover:opacity-100 transition">
+                                    ×
+                                </button>
+                                <div class="absolute bottom-1 left-1 right-1 bg-black bg-opacity-50 text-white text-xs px-1 py-0.5 rounded truncate opacity-0 group-hover:opacity-100 transition">
+                                    ${file.name}
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function removeFile(index) {
+            selectedFiles.splice(index, 1);
+            updateFilePreview();
+        }
+
+        function clearAllFiles() {
+            selectedFiles = [];
+            updateFilePreview();
+        }
+
+        // ==================== CONFIGURATION VOCALE ====================
+        let recognition = null;
+        let isRecording = false;
+        let finalTranscript = '';
+        let analysisTimeout = null;
+
+        function initSpeechRecognition() {
+            if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+                const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                recognition = new SpeechRecognition();
+                recognition.continuous = true;
+                recognition.interimResults = true;
+                recognition.lang = 'fr-FR';
+                recognition.maxAlternatives = 1;
+                return true;
+            }
+            return false;
+        }
+
+        function analyzeText(text) {
+            if (!text || text.trim() === '') return;
+
+            const lowerText = text.toLowerCase();
+           
+            const categories = {
+                health: {
+                    keywords: ['douleur', 'blessé', 'santé', 'médicament', 'hôpital', 'docteur', 'malade', 'fièvre', 'vomir', 'tomber', 'saigner'],
+                },
+                violence: {
+                    keywords: ['frapper', 'battre', 'coup', 'violence', 'menacer', 'agresser', 'blessure', 'marque', 'bleu', 'peur', 'crier'],
+                },
+                neglect: {
+                    keywords: ['négligé', 'abandonné', 'seul', 'faim', 'manger', 'nourriture', 'hygiène', 'sale', 'vêtement', 'école'],
+                },
+                emotional: {
+                    keywords: ['triste', 'pleurer', 'anxieux', 'stress', 'peur', 'cauchemar', 'renfermé', 'silencieux', 'comportement'],
+                }
+            };
+
+            let urgency = 'low';
+            const urgencyKeywords = {
+                critical: ['urgence', 'immédiat', 'grave', 'danger', 'critique', 'hôpital', 'blessé'],
+                medium: ['attention', 'inquiétant', 'préoccupant', 'douleur']
+            };
+
+            if (urgencyKeywords.critical.some(kw => lowerText.includes(kw))) urgency = 'critical';
+            else if (urgencyKeywords.medium.some(kw => lowerText.includes(kw))) urgency = 'medium';
+
+            const incidentTypeSelect = document.getElementById('incidentType');
+            const urgencySelect = document.getElementById('urgencyLevel');
+
+            if (incidentTypeSelect) {
+                for (const [key, cat] of Object.entries(categories)) {
+                    if (cat.keywords.some(kw => lowerText.includes(kw))) {
+                        incidentTypeSelect.value = key;
+                        break;
+                    }
+                }
+            }
+
+            if (urgencySelect) {
+                urgencySelect.value = urgency;
+            }
+
+            showAnalysis(text, urgency);
+        }
+
+        function showAnalysis(text, urgency) {
+            const analysisSection = document.getElementById('aiAnalysisSection');
+            const analysisContent = document.getElementById('analysisContent');
+           
+            if (!analysisSection || !analysisContent) return;
+
+            const sentences = text.split(/[.!?]+/).filter(s => s.trim().length > 20);
+            const summary = sentences.length > 0 ? sentences[0].trim() + '.' : text.substring(0, 100) + '...';
+
+            const urgencyColors = {
+                critical: 'bg-red-100 text-red-800',
+                medium: 'bg-yellow-100 text-yellow-800',
+                low: 'bg-green-100 text-green-800'
+            };
+
+            const urgencyLabels = {
+                critical: '🔴 Critique',
+                medium: '🟡 Moyen',
+                low: '🟢 Faible'
+            };
+
+            analysisContent.innerHTML = `
+                <div class="space-y-2">
+                    <div class="flex items-center gap-2">
+                        <span class="text-sm font-medium">Niveau d'urgence:</span>
+                        <span class="px-2 py-1 rounded-full text-xs font-medium ${urgencyColors[urgency]}">${urgencyLabels[urgency]}</span>
+                    </div>
+                    <div class="text-sm">
+                        <span class="font-medium">Résumé:</span>
+                        <p class="text-gray-600 mt-1">${summary}</p>
+                    </div>
+                </div>
+            `;
+
+            analysisSection.classList.remove('hidden');
+        }
+
+        function setupRecognitionHandlers() {
+            if (!recognition) return;
+
+            const recordBtn = document.getElementById('recordBtn');
+            const recordText = document.getElementById('recordText');
+            const recordingIndicator = document.getElementById('recordingIndicator');
+            const liveTranscript = document.getElementById('liveTranscript');
+            const descriptionArea = document.getElementById('description');
+
+            recognition.onstart = function() {
+                isRecording = true;
+                if (recordBtn) {
+                    recordBtn.classList.add('recording');
+                    recordBtn.style.background = '#dc2626';
+                    recordText.textContent = 'Arrêter l\'enregistrement';
+                }
+                if (recordingIndicator) recordingIndicator.classList.remove('hidden');
+                if (liveTranscript) liveTranscript.innerHTML = '<span class="text-red-500">🎤 Écoute en cours...</span>';
+               
+                finalTranscript = descriptionArea ? descriptionArea.value : '';
+            };
+
+            recognition.onend = function() {
+                isRecording = false;
+                if (recordBtn) {
+                    recordBtn.classList.remove('recording');
+                    recordBtn.style.background = '';
+                    recordText.textContent = 'Commencer l\'enregistrement vocal';
+                }
+                if (recordingIndicator) recordingIndicator.classList.add('hidden');
+                if (liveTranscript) liveTranscript.innerHTML = 'Enregistrement terminé. Analyse en cours...';
+               
+                if (finalTranscript && finalTranscript.trim() !== '') {
+                    analyzeText(finalTranscript);
+                }
+            };
+
+            recognition.onerror = function(event) {
+                console.error('Erreur:', event.error);
+                isRecording = false;
+                if (recordBtn) {
+                    recordBtn.classList.remove('recording');
+                    recordBtn.style.background = '';
+                    recordText.textContent = 'Commencer l\'enregistrement vocal';
+                }
+                if (recordingIndicator) recordingIndicator.classList.add('hidden');
+               
+                let errorMessage = 'Erreur de reconnaissance';
+                if (event.error === 'no-speech') errorMessage = 'Aucune parole détectée';
+                else if (event.error === 'audio-capture') errorMessage = 'Microphone non trouvé';
+                else if (event.error === 'not-allowed') errorMessage = 'Accès au microphone refusé';
+               
+                if (liveTranscript) liveTranscript.innerHTML = `<span class="text-red-500">❌ ${errorMessage}</span>`;
+                showToast('error', errorMessage);
+            };
+
+            recognition.onresult = function(event) {
+                let interimTranscript = '';
+               
+                for (let i = event.resultIndex; i < event.results.length; ++i) {
+                    const transcript = event.results[i][0].transcript;
+                    if (event.results[i].isFinal) {
+                        finalTranscript += transcript + ' ';
+                    } else {
+                        interimTranscript += transcript;
+                    }
+                }
+
+                if (descriptionArea) {
+                    descriptionArea.value = finalTranscript;
+                }
+               
+                if (liveTranscript) {
+                    if (interimTranscript) {
+                        liveTranscript.innerHTML = `<span class="text-gray-600">📝 ${interimTranscript}</span>`;
+                    } else if (finalTranscript) {
+                        liveTranscript.innerHTML = '<span class="text-green-600">✓ Transcription en cours...</span>';
+                    }
+                }
+
+                if (analysisTimeout) clearTimeout(analysisTimeout);
+                if (finalTranscript && finalTranscript.trim() !== '') {
+                    analysisTimeout = setTimeout(() => {
+                        analyzeText(finalTranscript);
+                    }, 1500);
+                }
+            };
+        }
+
+        function generateReportId() {
+            const year = new Date().getFullYear();
+            const lastReport = reports
+                .filter(r => r.id.startsWith(`INC-${year}`))
+                .map(r => parseInt(r.id.split('-')[2]))
+                .sort((a, b) => b - a)[0] || 0;
+           
+            const nextNum = (lastReport + 1).toString().padStart(3, '0');
+            return `INC-${year}-${nextNum}`;
+        }
+
+        // ==================== MODAL ====================
+        function openNewReportModal() {
+            selectedFiles = []; // Réinitialiser les fichiers
+            const modal = document.createElement('div');
+            modal.className = 'modal-backdrop';
+            modal.innerHTML = `
+                <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+                    <div class="p-6 border-b border-gray-200">
+                        <h2 class="text-2xl text-primary font-medium">Créer un nouveau signalement</h2>
+                    </div>
+                   
+                    <form onsubmit="submitReport(event)" class="p-6 space-y-6">
+                        <div class="bg-blue-50 border border-blue-200 rounded-xl p-4">
+                            <div class="flex items-start gap-2">
+                                <svg class="w-5 h-5 text-primary mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                </svg>
+                                <p class="text-sm text-gray-600">
+                                    Toutes les informations seront traitées avec une stricte confidentialité et prises en charge par des professionnels formés.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium mb-2">Type d'incident *</label>
+                                <select id="incidentType" required class="w-full px-4 py-2 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-primary">
+                                    <option value="">Sélectionner un type</option>
+                                    <option value="health">Santé</option>
+                                    <option value="behavior">Comportement</option>
+                                    <option value="violence">Violence</option>
+                                    <option value="neglect">Négligence</option>
+                                    <option value="emotional">Émotionnel</option>
+                                    <option value="educational">Éducatif</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium mb-2">Niveau d'urgence *</label>
+                                <select id="urgencyLevel" required class="w-full px-4 py-2 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-primary">
+                                    <option value="">Sélectionner l'urgence</option>
+                                    <option value="low">Faible</option>
+                                    <option value="medium">Moyen</option>
+                                    <option value="critical">Critique</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Nom de l'enfant *</label>
+                            <input type="text" id="childName" required placeholder="Entrez le nom ou les initiales de l'enfant" class="w-full px-4 py-2 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-primary">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Personne mise en cause (si applicable)</label>
+                            <input type="text" id="allegedPerson" placeholder="Entrez le nom ou 'N/A'" class="w-full px-4 py-2 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-primary">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Village *</label>
+                            <select id="village" required class="w-full px-4 py-2 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-primary">
+                                <option value="">Sélectionner un village</option>
+                                <option value="Village Gammarth">Village Gammarth</option>
+                                <option value="Village Akouda">Village Akouda</option>
+                                <option value="Village Siliana">Village Siliana</option>
+                                <option value="Village Mahrès">Village Mahrès</option>
+                            </select>
+                        </div>
+
+                        <!-- Section Description avec saisie vocale -->
+                        <div class="border-2 border-primary/20 rounded-xl p-5 bg-gradient-to-r from-blue-50/50 to-white">
+                            <label class="block text-sm font-medium mb-3 text-primary">
+                                <span class="flex items-center gap-2">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/>
+                                    </svg>
+                                    Description avec saisie vocale *
+                                </span>
+                            </label>
+                           
+                            <div class="space-y-4">
+                                <div class="flex items-center gap-3 flex-wrap">
+                                    <button type="button" onclick="toggleRecording()" id="recordBtn" class="microphone-btn flex items-center gap-2 px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded-xl font-medium transition">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/>
+                                        </svg>
+                                        <span id="recordText">Commencer l'enregistrement vocal</span>
+                                    </button>
+                                   
+                                    <div id="recordingIndicator" class="hidden items-center gap-2">
+                                        <div class="recording-wave">
+                                            <span></span><span></span><span></span><span></span><span></span>
+                                        </div>
+                                        <span class="text-sm text-red-500">Enregistrement en cours...</span>
+                                    </div>
+                                </div>
+
+                                <div id="liveTranscript" class="min-h-[60px] p-3 bg-gray-50 rounded-xl text-gray-600 italic border-2 border-dashed border-gray-300">
+                                    Parlez pour décrire l'incident... La transcription apparaîtra ici en temps réel.
+                                </div>
+
+                                <div>
+                                    <textarea id="description" required placeholder="La description apparaîtra automatiquement ici pendant l'enregistrement..." rows="4" class="w-full px-4 py-2 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-primary"></textarea>
+                                </div>
+
+                                <div id="aiAnalysisSection" class="hidden bg-blue-50 p-4 rounded-xl">
+                                    <div class="flex items-center gap-2 mb-3">
+                                        <svg class="w-5 h-5 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+                                        </svg>
+                                        <span class="text-sm font-medium text-primary">Analyse Intelligente</span>
+                                    </div>
+                                    <div id="analysisContent" class="text-sm"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Section Upload de Médias -->
+                        <div class="border-2 border-primary/20 rounded-xl p-5">
+                            <label class="block text-sm font-medium mb-3 text-primary">
+                                <span class="flex items-center gap-2">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                                    </svg>
+                                    Photos & Vidéos (Optionnel - Max 5 fichiers)
+                                </span>
+                            </label>
+                           
+                            <input type="file" id="fileInput" accept="image/*,video/*" multiple class="hidden">
+                           
+                            <div id="uploadArea" class="upload-area p-8 rounded-xl text-center cursor-pointer">
+                                <svg class="w-12 h-12 mx-auto text-gray-400 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+                                </svg>
+                                <p class="text-gray-600">Cliquez ou glissez-déposez des images/vidéos ici</p>
+                                <p class="text-xs text-gray-400 mt-2">JPG, PNG, GIF, MP4 (max 5 fichiers)</p>
+                            </div>
+                           
+                            <div id="filePreview" class="mt-4"></div>
+                        </div>
+
+                        <div class="flex items-center justify-between bg-gray-50 p-4 rounded-xl">
+                            <div>
+                                <label class="block text-sm font-medium">Soumettre anonymement</label>
+                                <p class="text-sm text-gray-600">Votre identité ne sera pas enregistrée</p>
+                            </div>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" id="anonymousSubmit" class="sr-only peer">
+                                <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+                            </label>
+                        </div>
+
+                        <div class="flex gap-3 pt-4">
+                            <button type="button" onclick="closeModal()" class="flex-1 px-4 py-2 border-2 border-gray-200 rounded-xl hover:bg-gray-50 font-medium">
+                                Annuler
+                            </button>
+                            <button type="submit" class="flex-1 px-4 py-2 bg-primary text-white hover:bg-blue-900 rounded-xl font-medium">
+                                Soumettre le signalement
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            `;
+           
+            document.getElementById('modalContainer').appendChild(modal);
+           
+            if (!recognition) {
+                initSpeechRecognition();
+            }
+            setupRecognitionHandlers();
+            setupFileUpload();
+        }
+
+        function toggleRecording() {
+            if (!recognition) {
+                if (!initSpeechRecognition()) {
+                    showToast('error', 'La reconnaissance vocale n\'est pas supportée par votre navigateur. Utilisez Chrome, Edge ou Safari.');
+                    return;
+                }
+                setupRecognitionHandlers();
+            }
+
+            if (isRecording) {
+                recognition.stop();
+            } else {
+                finalTranscript = document.getElementById('description')?.value || '';
+                try {
+                    recognition.start();
+                } catch (error) {
+                    console.error('Erreur:', error);
+                    showToast('error', 'Impossible de démarrer l\'enregistrement');
+                }
+            }
+        }
+
+        function closeModal() {
+            if (recognition && isRecording) {
+                recognition.stop();
+            }
+            document.getElementById('modalContainer').innerHTML = '';
+        }
+
+        function submitReport(event) {
+            event.preventDefault();
+           
+            const incidentType = document.getElementById('incidentType')?.value;
+            const urgencyLevel = document.getElementById('urgencyLevel')?.value;
+            const childName = document.getElementById('childName')?.value;
+            const allegedPerson = document.getElementById('allegedPerson')?.value || '';
+            const village = document.getElementById('village')?.value;
+            const description = document.getElementById('description')?.value;
+            const anonymous = document.getElementById('anonymousSubmit')?.checked;
+           
+            if (!incidentType || !urgencyLevel || !childName || !village || !description) {
+                showToast('error', 'Veuillez remplir tous les champs obligatoires');
+                return;
+            }
+
+            // Créer le nouveau signalement
+            const newReport = {
+                id: generateReportId(),
+                incidentType,
+                urgencyLevel,
+                childName,
+                allegedPerson,
+                village,
+                description,
+                media: selectedFiles, // Sauvegarder les fichiers
+                status: 'pending',
+                date: new Date().toISOString(),
+                anonymous
+            };
+
+            // Ajouter au début de la liste
+            reports.unshift(newReport);
+            saveReports();
+
+            showToast('success', 'Signalement soumis avec succès ! ID: ' + newReport.id);
+           
+            if (recognition && isRecording) {
+                recognition.stop();
+            }
+           
+            closeModal();
+        }
+
+        function showToast(type, message) {
+            const toast = document.createElement('div');
+            toast.className = 'fade-in bg-white border-2 rounded-xl shadow-lg p-4 max-w-md ' +
+                (type === 'success' ? 'border-green-500' : 'border-red-500');
+           
+            toast.innerHTML = `
+                <div class="flex items-start gap-3">
+                    <svg class="w-6 h-6 ${type === 'success' ? 'text-green-500' : 'text-red-500'}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                    </svg>
+                    <div class="flex-1">
+                        <p class="text-sm text-gray-900">${message}</p>
+                    </div>
+                    <button onclick="this.parentElement.parentElement.remove()" class="text-gray-400 hover:text-gray-600">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+                </div>
+            `;
+           
+            document.getElementById('toastContainer').appendChild(toast);
+            setTimeout(() => toast.remove(), 5000);
+        }
+
+        // Initialisation
+        window.onload = function() {
+            loadReports();
+            initSpeechRecognition();
+        };
+    </script>
+</body>
+</html>

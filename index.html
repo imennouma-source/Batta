@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hack for Hope - Protection de l'Enfance</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#003d7a',
+                        secondary: '#f5f7fa',
+                        accent: '#e8f1f8',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        .gradient-bg {
+            background: linear-gradient(135deg, #003d7a 0%, #0066cc 100%);
+        }
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .animate-fade-in-up {
+            animation: fadeInUp 0.6s ease-out;
+        }
+        .role-card {
+            transition: all 0.3s ease;
+        }
+        .role-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0, 61, 122, 0.2);
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-md sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <!-- Logo -->
+                <div class="flex items-center gap-3">
+                    <div class="w-12 h-12 rounded-full bg-primary flex items-center justify-center">
+                        <svg class="w-7 h-7 text-white" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-2xl font-bold text-primary">Hack for Hope</h1>
+                        <p class="text-xs text-gray-600">SOS Children's Villages</p>
+                    </div>
+                </div>
+                
+                <!-- Navigation Links -->
+                <div id="navLinks" class="hidden md:flex items-center gap-6">
+                    <a href="login-auth.html" class="px-6 py-2.5 bg-white border-2 border-primary text-primary rounded-xl hover:bg-primary hover:text-white transition-all font-medium">
+                        Connexion
+                    </a>
+                    <a href="register.html" class="px-6 py-2.5 bg-primary text-white rounded-xl hover:bg-blue-900 transition-all font-medium shadow-lg">
+                        S'inscrire
+                    </a>
+                </div>
+
+                <!-- Mobile Menu Button -->
+                <button id="mobileMenuBtn" class="md:hidden p-2 rounded-lg hover:bg-gray-100">
+                    <svg class="w-6 h-6 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div id="mobileMenu" class="hidden md:hidden border-t border-gray-200 bg-white">
+            <div id="mobileMenuLinks" class="px-4 py-4 space-y-3">
+                <a href="login-auth.html" class="block w-full px-4 py-2.5 text-center border-2 border-primary text-primary rounded-xl hover:bg-primary hover:text-white transition-all font-medium">
+                    Connexion
+                </a>
+                <a href="register.html" class="block w-full px-4 py-2.5 text-center bg-primary text-white rounded-xl hover:bg-blue-900 transition-all font-medium">
+                    S'inscrire
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="gradient-bg text-white py-20 md:py-32">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center animate-fade-in-up">
+                <div class="inline-flex items-center justify-center w-24 h-24 rounded-full bg-white bg-opacity-20 backdrop-blur-sm mb-8">
+                    <svg class="w-12 h-12 text-white" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                    </svg>
+                </div>
+                <h1 class="text-5xl md:text-6xl font-bold mb-6">Hack for Hope</h1>
+                <p class="text-2xl md:text-3xl mb-4 opacity-95">Protection de l'Enfance & Digitalisation</p>
+                <p class="text-xl mb-10 opacity-90 max-w-3xl mx-auto">
+                    Plateforme sécurisée de signalement et de suivi pour les Villages d'Enfants SOS Tunisie
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4 justify-center items-center">
+                    <a href="register.html" class="px-8 py-4 bg-white text-primary rounded-xl hover:bg-gray-100 transition-all font-semibold text-lg shadow-2xl inline-flex items-center gap-2">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/>
+                        </svg>
+                        Créer un compte
+                    </a>
+                    <a href="login-auth.html" class="px-8 py-4 bg-transparent border-2 border-white text-white rounded-xl hover:bg-white hover:text-primary transition-all font-semibold text-lg inline-flex items-center gap-2">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"/>
+                        </svg>
+                        Se connecter
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- User Roles Section -->
+    <section class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold text-gray-900 mb-4">Accès Sécurisés par Rôle</h2>
+                <p class="text-xl text-gray-600 max-w-2xl mx-auto">
+                    Choisissez votre rôle pour accéder à votre espace dédié
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Declarant -->
+                <div class="role-card bg-gradient-to-br from-blue-50 to-white p-8 rounded-2xl border-2 border-blue-200 text-center">
+                    <div class="w-20 h-20 rounded-full bg-primary mx-auto mb-6 flex items-center justify-center">
+                        <svg class="w-10 h-10 text-white" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-2 text-gray-900">Déclarant</h3>
+                    <p class="text-sm text-gray-600 mb-2">Mères SOS, Éducateurs</p>
+                    <p class="text-sm text-gray-600 mb-6">Créer et suivre les signalements</p>
+                    <a href="login-auth.html" class="block w-full px-4 py-3 bg-primary text-white rounded-xl hover:bg-blue-900 transition-all font-medium shadow-md">
+                        Se connecter
+                    </a>
+                </div>
+
+                <!-- Analyst -->
+                <div class="role-card bg-gradient-to-br from-blue-50 to-white p-8 rounded-2xl border-2 border-blue-200 text-center">
+                    <div class="w-20 h-20 rounded-full bg-primary mx-auto mb-6 flex items-center justify-center">
+                        <svg class="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-2 text-gray-900">Analyste</h3>
+                    <p class="text-sm text-gray-600 mb-2">Psychologues</p>
+                    <p class="text-sm text-gray-600 mb-6">Analyser et traiter les cas</p>
+                    <a href="login-auth.html" class="block w-full px-4 py-3 bg-primary text-white rounded-xl hover:bg-blue-900 transition-all font-medium shadow-md">
+                        Se connecter
+                    </a>
+                </div>
+
+                <!-- Regional Manager -->
+                <div class="role-card bg-gradient-to-br from-blue-50 to-white p-8 rounded-2xl border-2 border-blue-200 text-center">
+                    <div class="w-20 h-20 rounded-full bg-primary mx-auto mb-6 flex items-center justify-center">
+                        <svg class="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-2 text-gray-900">Manager Régional</h3>
+                    <p class="text-sm text-gray-600 mb-2">Responsables régionaux</p>
+                    <p class="text-sm text-gray-600 mb-6">Superviser une région</p>
+                    <a href="login-auth.html" class="block w-full px-4 py-2.5 bg-primary text-white rounded-xl hover:bg-blue-900 transition-all font-medium shadow-md">
+                        Se connecter
+                    </a>
+                </div>
+
+                <!-- Governance -->
+                <div class="role-card bg-gradient-to-br from-blue-50 to-white p-8 rounded-2xl border-2 border-blue-200 text-center">
+                    <div class="w-20 h-20 rounded-full bg-primary mx-auto mb-6 flex items-center justify-center">
+                        <svg class="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-2 text-gray-900">Direction</h3>
+                    <p class="text-sm text-gray-600 mb-2">Bureau National</p>
+                    <p class="text-sm text-gray-600 mb-6">Vue globale et décisions</p>
+                    <a href="login-auth.html" class="block w-full px-4 py-3 bg-primary text-white rounded-xl hover:bg-blue-900 transition-all font-medium shadow-md">
+                        Se connecter
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-white py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center">
+                <div class="flex items-center justify-center gap-3 mb-4">
+                    <div class="w-10 h-10 rounded-full bg-primary flex items-center justify-center">
+                        <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-bold">Hack for Hope</h3>
+                </div>
+                <p class="text-gray-400 mb-6">
+                    © 2026 SOS Children's Villages Tunisia - Tous droits réservés
+                </p>
+                <p class="text-sm text-gray-500">
+                    Hackathon Demo Platform • Developed with ❤️ for child protection
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Toast Container -->
+    <div id="toastContainer" class="fixed top-4 right-4 z-50 space-y-2"></div>
+
+
+    <!-- Scripts -->
+      <!-- Scripts -->
+    <script src="api.js"></script>      <!-- ⬅️ AJOUTEZ CETTE LIGNE EN PREMIER -->
+    <script src="auth.js"></script>
+    <script src="index.js"></script>
+    
+    
+</body>
+</html>

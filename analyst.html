@@ -1,0 +1,2336 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Analyste Pro - Hack for Hope</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/docxtemplater/3.37.12/docxtemplater.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/JSZip/3.10.1/jszip.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#16365f',
+                        secondary: '#00aeef',
+                        accent: '#00A8EA',
+                        danger: '#00A8EA',
+                        warning: '#f59e0b',
+                        success: '#00aeef',
+                        info: '#00aeef',
+                        sos: {
+                            blue: '#00A8EA',
+                            lightblue: '#e6f3fc',
+                            brightblue: '#00aeef',
+                            gray: '#6d6e71'
+                        }
+                    }
+                    }
+                }
+            }
+       
+    </script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+       
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #003d7a 0%, #002856 100%);
+            min-height: 100vh;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 50;
+            padding: 1rem;
+            backdrop-filter: blur(4px);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); }
+            to { transform: translateX(0); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        @keyframes wave {
+            0%, 100% { transform: scaleY(0.3); }
+            50% { transform: scaleY(1); }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .slide-in {
+            animation: slideIn 0.3s ease-out;
+        }
+
+        .pulse-animation {
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+
+        .recording-wave {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            height: 24px;
+        }
+
+        .recording-wave span {
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(to top, #ef4444, #f97316);
+            border-radius: 4px;
+            animation: wave 1s ease-in-out infinite;
+        }
+
+        .recording-wave span:nth-child(2) { animation-delay: 0.1s; }
+        .recording-wave span:nth-child(3) { animation-delay: 0.2s; }
+        .recording-wave span:nth-child(4) { animation-delay: 0.3s; }
+        .recording-wave span:nth-child(5) { animation-delay: 0.4s; }
+
+        .microphone-btn {
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3);
+        }
+       
+        .microphone-btn.recording {
+            background: linear-gradient(145deg, #dc2626, #b91c1c) !important;
+            transform: scale(1.1);
+            box-shadow: 0 0 30px rgba(239, 68, 68, 0.6);
+        }
+
+        .report-card {
+            border-left: 4px solid transparent;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .report-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        .report-card.en-attente {
+            border-left-color: #f59e0b;
+        }
+
+        .report-card.en-cours {
+            border-left-color: #003d7a;
+        }
+
+        .report-card.cloture {
+            border-left-color: #10b981;
+        }
+
+        .report-card.faux {
+            border-left-color: #6d6e71;
+            opacity: 0.8;
+        }
+
+        .report-card.escalade {
+            border-left-color: #f39200;
+        }
+
+        .upload-area {
+            border: 2px dashed #cbd5e1;
+            transition: all 0.3s ease;
+            background: #f8fafc;
+        }
+
+        .upload-area:hover {
+            border-color: #003d7a;
+            background: #e8f1f8;
+        }
+
+        .upload-area.dragover {
+            border-color: #003d7a;
+            background: #e0e7ff;
+            transform: scale(1.02);
+        }
+
+        .preview-image {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 2px solid #e5e7eb;
+            transition: all 0.3s ease;
+        }
+
+        .preview-image:hover {
+            transform: scale(1.1);
+            border-color: #003d7a;
+        }
+
+        .file-item {
+            background: #f8fafc;
+            border: 1px solid #e5e7eb;
+            transition: all 0.3s ease;
+        }
+
+        .file-item:hover {
+            background: #e8f1f8;
+            border-color: #003d7a;
+        }
+
+        .timeline-step {
+            position: relative;
+            padding-left: 2rem;
+            padding-bottom: 1.5rem;
+        }
+
+        .timeline-step:before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: #e5e7eb;
+        }
+
+        .timeline-step:after {
+            content: '';
+            position: absolute;
+            left: -4px;
+            top: 0;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #003d7a;
+        }
+
+        .timeline-step.completed:after {
+            background: #10b981;
+        }
+
+        .timeline-step.active:after {
+            background: #f59e0b;
+            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.2);
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: #dc2626;
+            color: white;
+            border-radius: 9999px;
+            padding: 0.25rem 0.5rem;
+            font-size: 0.75rem;
+            font-weight: bold;
+            animation: pulse 2s infinite;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: #e5e7eb;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #003d7a, #f39200);
+            transition: width 0.3s ease;
+        }
+
+        .timer-critical {
+            color: #ef4444;
+            font-weight: bold;
+            animation: pulse 1s infinite;
+        }
+
+        .timer-warning {
+            color: #f59e0b;
+            font-weight: bold;
+        }
+
+        .timer-normal {
+            color: #10b981;
+            font-weight: bold;
+        }
+
+        .village-badge {
+            background: linear-gradient(135deg, #003d7a, #002856);
+            color: white;
+            padding: 0.25rem 1rem;
+            border-radius: 9999px;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .report-step {
+            transition: all 0.3s ease;
+        }
+
+        .report-step.locked {
+            opacity: 0.5;
+            pointer-events: none;
+            filter: grayscale(1);
+        }
+
+        .report-step.completed {
+            background: #10b981;
+            color: white;
+        }
+
+        .report-step.current {
+            background: #f59e0b;
+            color: white;
+            animation: pulse 2s infinite;
+        }
+
+        .logout-btn {
+            transition: all 0.3s ease;
+        }
+
+        .logout-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(220, 38, 38, 0.3);
+        }
+
+        .switch-account-btn {
+            transition: all 0.3s ease;
+        }
+
+        .switch-account-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 61, 122, 0.3);
+        }
+
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .status-badge.en-attente {
+            background: #f59e0b;
+            color: white;
+        }
+
+        .status-badge.en-cours {
+            background: #003d7a;
+            color: white;
+        }
+
+        .status-badge.cloture {
+            background: #10b981;
+            color: white;
+        }
+
+        .status-badge.faux {
+            background: #6d6e71;
+            color: white;
+        }
+
+        .status-badge.escalade {
+            background: #f39200;
+            color: white;
+        }
+
+        .ia-analysis-card {
+            background: linear-gradient(135deg, #e8f1f8, #ffffff);
+            border: 2px solid #003d7a;
+            border-radius: 1rem;
+            padding: 1rem;
+        }
+
+        .gravity-score {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .gravity-score.critical {
+            background: #ef4444;
+            color: white;
+        }
+
+        .gravity-score.medium {
+            background: #f59e0b;
+            color: white;
+        }
+
+        .gravity-score.low {
+            background: #10b981;
+            color: white;
+        }
+
+        .keyword-tag {
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            background: #e8f1f8;
+            color: #003d7a;
+            border-radius: 9999px;
+            font-size: 0.7rem;
+            font-weight: 500;
+            margin: 0.125rem;
+        }
+
+        .btn-home {
+            transition: all 0.3s ease;
+        }
+
+        .btn-home:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 61, 122, 0.3);
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+    <!-- Header -->
+    <header class="bg-white border-b-2 border-gray-200 shadow-sm sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-6">
+                    <div>
+                        <h1 class="text-3xl font-bold bg-gradient-to-r from-[#003d7a] to-[#f39200] bg-clip-text text-transparent">
+                            Dashboard Analyste Pro
+                        </h1>
+                        <p class="text-gray-600 mt-1">Gestion professionnelle des signalements</p>
+                    </div>
+                    <div class="relative">
+                        <button onclick="toggleNotifications()" class="p-2 hover:bg-gray-100 rounded-full relative">
+                            <svg class="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+                            </svg>
+                            <span id="notificationBadge" class="notification-badge hidden">0</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="flex items-center gap-3">
+                    <div class="text-right">
+                        <p class="text-sm font-medium text-gray-900" id="analystName">Dr. Sophie Martin</p>
+                        <p class="text-xs text-gray-500">Psychologue clinicienne</p>
+                    </div>
+                    <div class="village-badge" id="analystVillage">Chargement...</div>
+                   
+                    <!-- Boutons de navigation -->
+                    <div class="flex items-center gap-2 ml-2">
+                        <!-- Bouton Accueil -->
+                        <button onclick="goToHome()" class="btn-home px-4 py-2 bg-[#003d7a] text-white rounded-xl hover:bg-[#002856] transition flex items-center gap-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+                            </svg>
+                            <span class="text-sm">Accueil</span>
+                        </button>
+
+                        <!-- Bouton Déconnexion -->
+                        <button onclick="logout()" class="logout-btn px-4 py-2 bg-red-500 text-white rounded-xl hover:bg-red-600 transition flex items-center gap-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+                            </svg>
+                            <span class="text-sm">Déconnexion</span>
+                        </button>
+                    </div>
+                   
+                    <!-- Menu utilisateur avec déconnexion -->
+                    <div class="relative group">
+                        <button class="w-10 h-10 rounded-full bg-gradient-to-r from-[#003d7a] to-[#f39200] text-white flex items-center justify-center font-bold cursor-pointer hover:shadow-lg transition">
+                            SM
+                        </button>
+                       
+                        <!-- Dropdown menu -->
+                        <div class="absolute right-0 mt-2 w-64 bg-white rounded-xl shadow-xl border-2 border-gray-200 hidden group-hover:block z-50">
+                            <div class="p-4 border-b border-gray-200">
+                                <p class="text-sm font-medium text-gray-900" id="analystFullName">Dr. Sophie Martin</p>
+                                <p class="text-xs text-gray-500" id="analystEmail">sophie.martin@protect.org</p>
+                                <p class="text-xs text-primary mt-1" id="analystVillageDisplay">Village: </p>
+                            </div>
+                            <button onclick="goToHome()" class="w-full text-left px-4 py-3 hover:bg-gray-50 flex items-center gap-2 transition switch-account-btn">
+                                <svg class="w-5 h-5 text-[#003d7a]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+                                </svg>
+                                <span class="text-sm">Accueil</span>
+                            </button>
+                            <button onclick="switchToLogin()" class="w-full text-left px-4 py-3 hover:bg-gray-50 flex items-center gap-2 transition switch-account-btn">
+                                <svg class="w-5 h-5 text-[#003d7a]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/>
+                                </svg>
+                                <span class="text-sm">Changer de compte</span>
+                            </button>
+                            <button onclick="logout()" class="w-full text-left px-4 py-3 hover:bg-red-50 flex items-center gap-2 transition logout-btn rounded-b-xl">
+                                <svg class="w-5 h-5 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+                                </svg>
+                                <span class="text-sm text-red-600">Déconnexion</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Time Limit Banner -->
+    <div id="timeLimitBanner" class="bg-gradient-to-r from-[#f39200] to-[#f59e0b] text-white hidden">
+        <div class="max-w-7xl mx-auto px-4 py-2 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+                <span class="font-medium">⏰ Délai limite: 48h maximum pour l'analyse</span>
+            </div>
+            <span id="timerDisplay" class="font-mono font-bold text-lg"></span>
+        </div>
+    </div>
+
+    <main class="max-w-7xl mx-auto px-4 py-8">
+        <!-- Stats Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 mb-8">
+            <div class="bg-white p-6 rounded-2xl shadow-lg hover:shadow-xl transition">
+                <p class="text-sm text-gray-600 mb-1">Total Cas</p>
+                <p class="text-3xl font-bold text-[#003d7a]" id="totalCases">0</p>
+            </div>
+            <div class="bg-yellow-50 p-6 rounded-2xl shadow-lg border-2 border-yellow-200">
+                <p class="text-sm text-yellow-800 mb-1">En attente</p>
+                <p class="text-3xl font-bold text-yellow-800" id="pendingCases">0</p>
+            </div>
+            <div class="bg-[#e8f1f8] p-6 rounded-2xl shadow-lg border-2 border-[#003d7a]">
+                <p class="text-sm text-[#003d7a] mb-1">En cours</p>
+                <p class="text-3xl font-bold text-[#003d7a]" id="inReviewCases">0</p>
+            </div>
+            <div class="bg-red-50 p-6 rounded-2xl shadow-lg border-2 border-red-200">
+                <p class="text-sm text-red-800 mb-1">Critiques</p>
+                <p class="text-3xl font-bold text-red-800" id="criticalCases">0</p>
+            </div>
+            <div class="bg-[#f39200] bg-opacity-10 p-6 rounded-2xl shadow-lg border-2 border-[#f39200]">
+                <p class="text-sm text-[#f39200] mb-1">Rapports</p>
+                <p class="text-3xl font-bold text-[#f39200]" id="reportsProgress">0/5</p>
+            </div>
+        </div>
+
+        <!-- IA Analysis Summary -->
+        <div id="iaSummary" class="bg-white p-4 rounded-2xl shadow-lg mb-6 hidden">
+            <div class="flex items-center gap-2 mb-2">
+                <svg class="w-5 h-5 text-[#003d7a]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+                </svg>
+                <h3 class="text-lg font-semibold text-[#003d7a]">Analyse IA en temps réel</h3>
+            </div>
+            <div id="iaSummaryContent" class="text-sm text-gray-600">
+                Analyse en cours...
+            </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="bg-white p-6 rounded-2xl shadow-lg mb-6">
+            <div class="flex items-center gap-2 mb-4">
+                <svg class="w-5 h-5 text-[#003d7a]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/>
+                </svg>
+                <h3 class="text-lg font-semibold text-[#003d7a]">Filtres avancés</h3>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <input type="text" id="searchInput" placeholder="Rechercher..." oninput="filterReports()"
+                       class="px-4 py-2 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-[#003d7a] focus:ring-2 focus:ring-[#003d7a]/20">
+                <select id="statusFilter" onchange="filterReports()"
+                        class="px-4 py-2 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-[#003d7a]">
+                    <option value="">Tous les statuts</option>
+                    <option value="en-attente">En attente</option>
+                    <option value="en-cours">En cours</option>
+                    <option value="cloture">Clôturé</option>
+                    <option value="faux">Faux signalement</option>
+                </select>
+                <select id="urgencyFilter" onchange="filterReports()"
+                        class="px-4 py-2 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-[#003d7a]">
+                    <option value="">Toutes urgences</option>
+                    <option value="critical">Critique</option>
+                    <option value="medium">Moyen</option>
+                    <option value="low">Faible</option>
+                </select>
+                <select id="typeFilter" onchange="filterReports()"
+                        class="px-4 py-2 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-[#003d7a]">
+                    <option value="">Tous types</option>
+                    <option value="health">Santé</option>
+                    <option value="violence">Violence</option>
+                    <option value="neglect">Négligence</option>
+                    <option value="emotional">Émotionnel</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Reports List -->
+        <div class="bg-white p-6 rounded-2xl shadow-lg">
+            <div class="flex items-center justify-between mb-6">
+                <h3 class="text-xl font-semibold text-[#003d7a]" id="villageTitle">Signalements de votre village</h3>
+                <div class="flex items-center gap-2">
+                    <span class="text-sm text-gray-500">Délai max: 48h</span>
+                    <button onclick="refreshData()" class="p-2 hover:bg-gray-100 rounded-lg">
+                        <svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+            <div id="reportsList" class="space-y-4"></div>
+            <div id="noReports" class="text-center py-12 text-gray-500 hidden">
+                <svg class="w-16 h-16 mx-auto text-gray-300 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                </svg>
+                <p>Aucun signalement dans votre village</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- Historique Sidebar -->
+    <div id="historySidebar" class="fixed right-0 top-0 h-full w-96 bg-white shadow-2xl transform translate-x-full transition-transform duration-300 z-50 overflow-y-auto">
+        <div class="p-4 border-b border-gray-200 sticky top-0 bg-white flex items-center justify-between">
+            <h3 class="font-semibold text-[#003d7a]">📋 Historique des analyses</h3>
+            <button onclick="toggleHistorySidebar()" class="p-2 hover:bg-gray-100 rounded-lg">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+        </div>
+        <div id="historyLogs" class="p-4 space-y-3"></div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toastContainer" class="fixed top-20 right-4 z-50 space-y-2"></div>
+
+    <!-- Modal Container -->
+    <div id="modalContainer"></div>
+
+    <script>
+        // ==================== CONFIGURATION ====================
+        const STORAGE_KEY = 'childProtectionReports';
+        const NOTIFICATIONS_KEY = 'appNotifications';
+        const MAIL_KEY = 'appMails';
+        const HISTORY_KEY = 'analystHistory';
+        const USERS_KEY = 'appUsers';
+       
+        // Récupérer les informations de l'utilisateur connecté depuis le localStorage
+        let currentUser = null;
+        let ANALYST_VILLAGE = '';
+       
+        let reports = [];
+        let notifications = [];
+        let mails = [];
+        let currentReport = null;
+        let timerInterval = null;
+       
+        // Reconnaissance vocale
+        let recognition = null;
+        let isRecording = false;
+        let finalTranscript = '';
+
+        // Ordre obligatoire des rapports
+        const reportOrder = ['initial', 'dpe', 'action', 'followup', 'final'];
+       
+        const reportLabels = {
+            'initial': 'Fiche initiale',
+            'dpe': 'Rapport DPE',
+            'action': "Plan d'action",
+            'followup': 'Rapport de suivi',
+            'final': 'Rapport final'
+        };
+
+        // Mots-clés pour l'IA
+        const IA_KEYWORDS = {
+            critical: [
+                'violence', 'urgence', 'menace', 'blessure', 'sang', 'hôpital',
+                'danger', 'critique', 'immédiat', 'grave', 'fracture', 'inconscient',
+                'convulsion', 'hémorragie', 'agression', 'viol', 'abuser'
+            ],
+            medium: [
+                'douleur', 'fièvre', 'peur', 'inquiétant', 'préoccupant', 'blessé',
+                'marque', 'bleu', 'crier', 'triste', 'pleurer', 'anxieux'
+            ],
+            low: [
+                'fatigue', 'faim', 'école', 'retard', 'propreté', 'hygiène',
+                'vêtement', 'nourriture', 'sommeil', 'jeux'
+            ]
+        };
+
+        // Suggestions de solutions par type
+        const IA_SOLUTIONS = {
+            violence: [
+                "Contacter immédiatement les services de protection de l'enfance",
+                "Mettre en place un entretien avec un psychologue",
+                "Évaluer la nécessité d'un placement temporaire",
+                "Signaler aux autorités compétentes"
+            ],
+            medical: [
+                "Consultation médicale urgente recommandée",
+                "Suivi pédiatrique nécessaire",
+                "Évaluation des besoins de santé",
+                "Programme de nutrition à mettre en place"
+            ],
+            neglect: [
+                "Évaluation par les services sociaux",
+                "Suivi éducatif renforcé",
+                "Aide alimentaire à organiser",
+                "Visites à domicile régulières"
+            ],
+            emotional: [
+                "Soutien psychologique immédiat",
+                "Thérapie familiale recommandée",
+                "Groupe de parole pour l'enfant",
+                "Suivi comportemental à instaurer"
+            ],
+            default: [
+                "Analyse approfondie de la situation",
+                "Entretien avec la famille",
+                "Évaluation pluridisciplinaire",
+                "Suivi rapproché à organiser"
+            ]
+        };
+
+        // Templates Word
+        const wordTemplates = {
+            initial: {
+                filename: 'Fiche_initiale_signalement.docx',
+                title: 'FICHE INITIALE DE SIGNALEMENT',
+                order: 1,
+                sections: [
+                    'IDENTIFICATION DU SIGNALEMENT',
+                    'INFORMATIONS SUR L\'ENFANT',
+                    'DESCRIPTION DE LA SITUATION',
+                    'ÉVALUATION INITIALE',
+                    'MESURES D\'URGENCE',
+                    'RECOMMANDATIONS PRÉLIMINAIRES'
+                ]
+            },
+            dpe: {
+                filename: 'Rapport_DPE.docx',
+                title: 'RAPPORT DPE - DIAGNOSTIC PSYCHO-SOCIAL',
+                order: 2,
+                sections: [
+                    'ÉVALUATION PSYCHOLOGIQUE',
+                    'CONTEXTE SOCIAL ET FAMILIAL',
+                    'FACTEURS DE RISQUE',
+                    'RESSOURCES DISPONIBLES',
+                    'BESOINS IDENTIFIÉS',
+                    'PRÉCONISATIONS'
+                ]
+            },
+            action: {
+                filename: 'Plan_action.docx',
+                title: "PLAN D'ACTION ET INTERVENTIONS",
+                order: 3,
+                sections: [
+                    'OBJECTIFS PRIORITAIRES',
+                    'ACTIONS IMMÉDIATES',
+                    'PLAN À COURT TERME (1-3 MOIS)',
+                    'PLAN À MOYEN TERME (3-6 MOIS)',
+                    'SUIVI ET ÉVALUATION',
+                    'PARTIES PRENANTES'
+                ]
+            },
+            followup: {
+                filename: 'Rapport_suivi.docx',
+                title: 'RAPPORT DE SUIVI',
+                order: 4,
+                sections: [
+                    'ÉVOLUTION DE LA SITUATION',
+                    'ACTIONS RÉALISÉES',
+                    'DIFFICULTÉS RENCONTRÉES',
+                    'RÉSULTATS OBSERVÉS',
+                    'AJUSTEMENTS NÉCESSAIRES',
+                    'PROCHAINES ÉTAPES'
+                ]
+            },
+            final: {
+                filename: 'Rapport_final.docx',
+                title: 'RAPPORT FINAL DE CLÔTURE',
+                order: 5,
+                sections: [
+                    'SYNTHÈSE DU SUIVI',
+                    'ÉVALUATION FINALE',
+                    'OBJECTIFS ATTEINTS',
+                    'DIFFICULTÉS PERSISTANTES',
+                    'RECOMMANDATIONS PÉRENNES',
+                    'CONCLUSION'
+                ]
+            }
+        };
+
+        // ==================== FONCTIONS D'IA ====================
+        function analyzeWithIA(text) {
+            if (!text || text.trim() === '') return null;
+
+            const lowerText = text.toLowerCase();
+            const detectedKeywords = [];
+            let score = 0;
+            let gravity = 'low';
+            let suggestedUrgency = 'low';
+            let solutions = [];
+
+            // Détection des mots-clés critiques
+            IA_KEYWORDS.critical.forEach(keyword => {
+                if (lowerText.includes(keyword)) {
+                    detectedKeywords.push(keyword);
+                    score += 3;
+                }
+            });
+
+            IA_KEYWORDS.medium.forEach(keyword => {
+                if (lowerText.includes(keyword)) {
+                    detectedKeywords.push(keyword);
+                    score += 2;
+                }
+            });
+
+            IA_KEYWORDS.low.forEach(keyword => {
+                if (lowerText.includes(keyword)) {
+                    detectedKeywords.push(keyword);
+                    score += 1;
+                }
+            });
+
+            // Déterminer la gravité
+            if (score >= 10) {
+                gravity = 'critical';
+                suggestedUrgency = 'critical';
+            } else if (score >= 5) {
+                gravity = 'medium';
+                suggestedUrgency = 'medium';
+            } else {
+                gravity = 'low';
+                suggestedUrgency = 'low';
+            }
+
+            // Détecter le type pour les solutions
+            let type = 'default';
+            if (lowerText.includes('violence') || lowerText.includes('agression') || lowerText.includes('battre')) {
+                type = 'violence';
+            } else if (lowerText.includes('douleur') || lowerText.includes('blessure') || lowerText.includes('santé')) {
+                type = 'medical';
+            } else if (lowerText.includes('négligé') || lowerText.includes('faim') || lowerText.includes('abandon')) {
+                type = 'neglect';
+            } else if (lowerText.includes('triste') || lowerText.includes('peur') || lowerText.includes('pleurer')) {
+                type = 'emotional';
+            }
+
+            // Suggestions de solutions
+            solutions = IA_SOLUTIONS[type] || IA_SOLUTIONS.default;
+
+            return {
+                keywords: [...new Set(detectedKeywords)], // Supprimer les doublons
+                score: score,
+                gravity: gravity,
+                suggestedUrgency: suggestedUrgency,
+                solutions: solutions,
+                type: type
+            };
+        }
+
+        function updateIASummary(report) {
+            const summary = document.getElementById('iaSummary');
+            const content = document.getElementById('iaSummaryContent');
+           
+            if (report && report.iaAnalysis) {
+                summary.classList.remove('hidden');
+                const analysis = report.iaAnalysis;
+               
+                let gravityClass = '';
+                if (analysis.gravity === 'critical') gravityClass = 'gravity-score critical';
+                else if (analysis.gravity === 'medium') gravityClass = 'gravity-score medium';
+                else gravityClass = 'gravity-score low';
+
+                let gravityText = '';
+                if (analysis.gravity === 'critical') gravityText = 'Critique';
+                else if (analysis.gravity === 'medium') gravityText = 'Moyen';
+                else gravityText = 'Faible';
+
+                content.innerHTML = `
+                    <div class="space-y-2">
+                        <div class="flex items-center gap-2">
+                            <span class="font-medium">Score de gravité:</span>
+                            <span class="${gravityClass}">${gravityText}</span>
+                        </div>
+                        <div>
+                            <span class="font-medium">Mots-clés détectés:</span>
+                            <div class="flex flex-wrap gap-1 mt-1">
+                                ${analysis.keywords.map(k => `<span class="keyword-tag">#${k}</span>`).join('')}
+                            </div>
+                        </div>
+                        <div>
+                            <span class="font-medium">Urgence suggérée:</span>
+                            <span class="ml-2 px-2 py-1 bg-${analysis.suggestedUrgency === 'critical' ? 'red' : analysis.suggestedUrgency === 'medium' ? 'yellow' : 'green'}-100 text-${analysis.suggestedUrgency === 'critical' ? 'red' : analysis.suggestedUrgency === 'medium' ? 'yellow' : 'green'}-800 rounded-full text-xs">
+                                ${analysis.suggestedUrgency === 'critical' ? 'Critique' : analysis.suggestedUrgency === 'medium' ? 'Moyen' : 'Faible'}
+                            </span>
+                        </div>
+                        <div>
+                            <span class="font-medium">Solutions suggérées:</span>
+                            <ul class="list-disc list-inside text-sm mt-1">
+                                ${analysis.solutions.map(s => `<li class="text-gray-600">${s}</li>`).join('')}
+                            </ul>
+                        </div>
+                    </div>
+                `;
+            } else {
+                summary.classList.add('hidden');
+            }
+        }
+
+        // ==================== FONCTIONS DE NAVIGATION ====================
+        function goToHome() {
+            showToast('info', 'Retour à la page d\'accueil...');
+            setTimeout(() => {
+                window.location.href = 'index.html';
+            }, 1000);
+        }
+
+        function switchToLogin() {
+            showToast('info', 'Redirection vers la page de connexion...');
+            setTimeout(() => {
+                window.location.href = 'login-auth.html';
+            }, 1000);
+        }
+
+        function logout() {
+            showToast('info', 'Déconnexion en cours...');
+           
+            // Nettoyer les données de session
+            localStorage.removeItem('currentUser');
+           
+            setTimeout(() => {
+                window.location.href = 'index.html';
+            }, 1500);
+        }
+
+        // ==================== CHARGEMENT DE L'UTILISATEUR ====================
+        function loadCurrentUser() {
+            const userJson = localStorage.getItem('currentUser');
+            if (userJson) {
+                try {
+                    currentUser = JSON.parse(userJson);
+                    ANALYST_VILLAGE = currentUser.village || '';
+                   
+                    // Mettre à jour l'affichage
+                    document.getElementById('analystName').textContent = currentUser.nom || 'Analyste';
+                    document.getElementById('analystFullName').textContent = currentUser.nom || 'Analyste';
+                    document.getElementById('analystEmail').textContent = currentUser.email || '';
+                    document.getElementById('analystVillage').textContent = ANALYST_VILLAGE;
+                    document.getElementById('analystVillageDisplay').textContent = `Village: ${ANALYST_VILLAGE}`;
+                    document.getElementById('villageTitle').textContent = `Signalements de ${ANALYST_VILLAGE}`;
+                   
+                    return true;
+                } catch (e) {
+                    console.error('Erreur chargement utilisateur:', e);
+                }
+            }
+           
+            // Rediriger vers login si pas d'utilisateur
+            window.location.href = 'login-auth.html';
+            return false;
+        }
+
+        // ==================== RECONNAISSANCE VOCALE ====================
+        function initSpeechRecognition() {
+            if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+                const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                recognition = new SpeechRecognition();
+                recognition.continuous = true;
+                recognition.interimResults = true;
+                recognition.lang = 'fr-FR';
+                recognition.maxAlternatives = 3;
+                return true;
+            }
+            return false;
+        }
+
+        function setupRecognitionHandlers() {
+            if (!recognition) return;
+
+            const recordBtn = document.getElementById('recordBtn');
+            const recordText = document.getElementById('recordText');
+            const recordingIndicator = document.getElementById('recordingIndicator');
+            const liveTranscript = document.getElementById('liveTranscript');
+            const notesArea = document.getElementById('confidentialNotes');
+
+            recognition.onstart = function() {
+                isRecording = true;
+                if (recordBtn) {
+                    recordBtn.classList.add('recording');
+                    recordText.textContent = '⏹ Arrêter';
+                }
+                if (recordingIndicator) recordingIndicator.classList.remove('hidden');
+                if (liveTranscript) {
+                    liveTranscript.classList.remove('hidden');
+                    liveTranscript.innerHTML = '<span class="text-red-500">🎤 Enregistrement en cours...</span>';
+                }
+                finalTranscript = notesArea ? notesArea.value : '';
+            };
+
+            recognition.onend = function() {
+                isRecording = false;
+                if (recordBtn) {
+                    recordBtn.classList.remove('recording');
+                    recordText.textContent = '🎤 Notes vocales';
+                }
+                if (recordingIndicator) recordingIndicator.classList.add('hidden');
+                if (liveTranscript) {
+                    liveTranscript.innerHTML = '✓ Transcription terminée';
+                    setTimeout(() => liveTranscript.classList.add('hidden'), 2000);
+                }
+            };
+
+            recognition.onerror = function(event) {
+                console.error('Erreur:', event.error);
+                isRecording = false;
+                if (recordBtn) {
+                    recordBtn.classList.remove('recording');
+                    recordText.textContent = '🎤 Notes vocales';
+                }
+                if (recordingIndicator) recordingIndicator.classList.add('hidden');
+                showToast('error', 'Erreur de reconnaissance vocale');
+            };
+
+            recognition.onresult = function(event) {
+                let interimTranscript = '';
+               
+                for (let i = event.resultIndex; i < event.results.length; ++i) {
+                    const transcript = event.results[i][0].transcript;
+                    if (event.results[i].isFinal) {
+                        finalTranscript += transcript + ' ';
+                    } else {
+                        interimTranscript += transcript;
+                    }
+                }
+
+                if (notesArea) {
+                    notesArea.value = finalTranscript;
+                }
+               
+                if (liveTranscript && interimTranscript) {
+                    liveTranscript.innerHTML = `<span class="text-gray-600">📝 ${interimTranscript}</span>`;
+                }
+            };
+        }
+
+        function toggleRecording() {
+            if (!recognition) {
+                if (!initSpeechRecognition()) {
+                    showToast('error', 'Reconnaissance vocale non supportée');
+                    return;
+                }
+                setupRecognitionHandlers();
+            }
+
+            if (isRecording) {
+                recognition.stop();
+            } else {
+                finalTranscript = document.getElementById('confidentialNotes')?.value || '';
+                try {
+                    recognition.start();
+                } catch (error) {
+                    console.error('Erreur:', error);
+                }
+            }
+        }
+
+        // ==================== FILTRAGE PAR VILLAGE ====================
+        function getReportsByVillage() {
+            return reports.filter(report => report.village === ANALYST_VILLAGE);
+        }
+
+        // ==================== NOTIFICATION AU RÉGIONAL ====================
+        function notifyRegional(reportId, action) {
+            const report = reports.find(r => r.id === reportId);
+            if (!report) return;
+
+            let message = '';
+            const analystName = currentUser ? currentUser.nom : 'Un analyste';
+
+            switch(action) {
+                case 'first_report':
+                    message = `📋 ${analystName} a commencé l'analyse du signalement ${reportId} (${report.village})`;
+                    break;
+                case 'classification':
+                    message = `📊 ${analystName} a classifié le signalement ${reportId} comme ${getStatusLabel(report.status)}`;
+                    break;
+                case 'escalation':
+                    message = `⬆️ ${analystName} a escaladé le signalement ${reportId} vers la gouvernance`;
+                    break;
+                case 'report_completed':
+                    const count = Object.keys(report.reports || {}).length;
+                    message = `📝 ${analystName} a complété ${count}/5 rapports pour ${reportId}`;
+                    break;
+            }
+
+            if (message) {
+                // Notification pour le régional
+                const notification = {
+                    id: Date.now().toString() + Math.random().toString(36).substr(2, 9),
+                    type: 'info',
+                    message: message,
+                    reportId: reportId,
+                    target: 'regional',
+                    village: report.village,
+                    read: false,
+                    timestamp: new Date().toISOString()
+                };
+               
+                notifications.unshift(notification);
+                localStorage.setItem(NOTIFICATIONS_KEY, JSON.stringify(notifications));
+               
+                // Simuler un email au régional
+                console.log(`📧 Email au régional (${report.village}): ${message}`);
+               
+                // Déclencher l'événement storage
+                window.dispatchEvent(new StorageEvent('storage', {
+                    key: NOTIFICATIONS_KEY,
+                    newValue: JSON.stringify(notifications)
+                }));
+            }
+        }
+
+        // ==================== CHARGEMENT DES DONNÉES ====================
+        function loadData() {
+            if (!loadCurrentUser()) return;
+
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) {
+                try {
+                    reports = JSON.parse(saved);
+                } catch (e) {
+                    reports = [];
+                }
+            } else {
+                // Données de démonstration
+                const now = new Date();
+                reports = [
+                    {
+                        id: 'INC-2026-001',
+                        incidentType: 'health',
+                        urgencyLevel: 'critical',
+                        childName: 'Sarah M.',
+                        allegedPerson: 'Oncle David',
+                        village: 'Gammarth',
+                        description: 'L\'enfant se plaint de douleurs abdominales persistantes et présente des signes de malnutrition. Nécessite une attention médicale immédiate.',
+                        media: [],
+                        status: 'en-attente',
+                        date: new Date(now.getTime() - 2 * 60 * 60 * 1000).toISOString(),
+                        reporter: 'Marie Dubois',
+                        reporterId: 'declarant-001',
+                        anonymous: false,
+                        timeRemaining: 46,
+                        reports: {},
+                        classification: null,
+                        notes: '',
+                        attachments: [],
+                        lastUpdated: new Date().toISOString(),
+                        statusHistory: ['En attente'],
+                        iaAnalysis: analyzeWithIA('L\'enfant se plaint de douleurs abdominales persistantes et présente des signes de malnutrition.')
+                    },
+                    {
+                        id: 'INC-2026-002',
+                        incidentType: 'violence',
+                        urgencyLevel: 'critical',
+                        childName: 'Ahmed K.',
+                        allegedPerson: '',
+                        village: 'Gammarth',
+                        description: 'L\'enfant présente des marques physiques compatibles avec des violences. Des bleus sur les bras et semble effrayé.',
+                        media: [],
+                        status: 'en-cours',
+                        date: new Date(now.getTime() - 24 * 60 * 60 * 1000).toISOString(),
+                        reporter: 'John Smith',
+                        reporterId: 'declarant-002',
+                        anonymous: false,
+                        timeRemaining: 24,
+                        reports: { initial: { completed: true } },
+                        classification: 'valid',
+                        notes: 'Cas nécessitant une attention particulière',
+                        attachments: [],
+                        lastUpdated: new Date().toISOString(),
+                        statusHistory: ['En attente', 'En cours'],
+                        iaAnalysis: analyzeWithIA('L\'enfant présente des marques physiques compatibles avec des violences. Des bleus sur les bras et semble effrayé.')
+                    }
+                ];
+                saveReports();
+            }
+
+            // Charger les notifications
+            const notifSaved = localStorage.getItem(NOTIFICATIONS_KEY);
+            if (notifSaved) {
+                try {
+                    notifications = JSON.parse(notifSaved);
+                } catch (e) {
+                    notifications = [];
+                }
+            }
+
+            updateDisplay();
+            startTimers();
+        }
+
+        function saveReports() {
+            reports.forEach(report => {
+                report.lastUpdated = new Date().toISOString();
+            });
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(reports));
+           
+            window.dispatchEvent(new StorageEvent('storage', {
+                key: STORAGE_KEY,
+                newValue: JSON.stringify(reports)
+            }));
+           
+            updateDisplay();
+        }
+
+        // ==================== GESTION DES NOTIFICATIONS ====================
+        function addNotification(type, message, reportId, target = 'analyst') {
+            const report = reports.find(r => r.id === reportId);
+            const notification = {
+                id: Date.now().toString() + Math.random().toString(36).substr(2, 9),
+                type: type,
+                message: message,
+                reportId: reportId,
+                target: target,
+                village: target === 'analyst' ? ANALYST_VILLAGE : (report ? report.village : null),
+                read: false,
+                timestamp: new Date().toISOString()
+            };
+           
+            notifications.unshift(notification);
+           
+            if (notifications.length > 100) {
+                notifications = notifications.slice(0, 100);
+            }
+           
+            localStorage.setItem(NOTIFICATIONS_KEY, JSON.stringify(notifications));
+           
+            window.dispatchEvent(new StorageEvent('storage', {
+                key: NOTIFICATIONS_KEY,
+                newValue: JSON.stringify(notifications)
+            }));
+           
+            updateNotifications();
+        }
+
+        function notifyAll(reportId, action, details) {
+            const report = reports.find(r => r.id === reportId);
+            if (!report) return;
+
+            let message = '';
+            let type = 'info';
+            const statusEmojis = {
+                'en-attente': '⏳',
+                'en-cours': '📝',
+                'cloture': '✅',
+                'faux': '❌',
+                'escalade': '⬆️'
+            };
+
+            switch(action) {
+                case 'status_change':
+                    message = `${statusEmojis[report.status]} Signalement ${reportId} - Nouveau statut: ${getStatusLabel(report.status)}`;
+                    break;
+                case 'classification':
+                    if (report.classification === 'valid') {
+                        message = `✅ Signalement ${reportId} pris en charge par l'analyste de ${report.village}`;
+                    } else if (report.classification === 'false') {
+                        message = `❌ Signalement ${reportId} classé comme non fondé`;
+                    } else if (report.classification === 'escalate') {
+                        message = `⚠️ Signalement ${reportId} nécessite une escalade`;
+                    }
+                    break;
+                case 'report_added':
+                    const reportCount = Object.keys(report.reports || {}).length;
+                    message = `📋 Rapport ${reportCount}/5 ajouté au signalement ${reportId}`;
+                    if (reportCount === 1) {
+                        notifyRegional(reportId, 'first_report');
+                    }
+                    break;
+                case 'escalation':
+                    message = `⬆️ Signalement ${reportId} escaladé vers la gouvernance`;
+                    type = 'urgent';
+                    break;
+                case 'deadline_warning':
+                    message = `⏰ Signalement ${reportId} - Moins de 12h restantes`;
+                    type = 'warning';
+                    break;
+                case 'deadline_exceeded':
+                    message = `🚨 Signalement ${reportId} - Délai dépassé!`;
+                    type = 'danger';
+                    break;
+            }
+
+            if (message) {
+                addNotification(type, message, reportId, 'analyst');
+                addNotification(type, message, reportId, 'declarant');
+               
+                if (action === 'escalation' || report.status === 'cloture' || report.status === 'faux') {
+                    addNotification(type, message, reportId, 'governance');
+                }
+               
+                console.log(`📧 Notification envoyée: ${message}`);
+            }
+        }
+
+        function getStatusLabel(status) {
+            const labels = {
+                'en-attente': 'En attente',
+                'en-cours': 'En cours',
+                'cloture': 'Clôturé',
+                'faux': 'Faux signalement',
+                'escalade': 'Escaladé'
+            };
+            return labels[status] || status;
+        }
+
+        function updateNotifications() {
+            const badge = document.getElementById('notificationBadge');
+            const analystNotifications = notifications.filter(n =>
+                n.target === 'analyst' &&
+                n.village === ANALYST_VILLAGE &&
+                !n.read
+            );
+           
+            if (analystNotifications.length > 0) {
+                badge.textContent = analystNotifications.length;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+        }
+
+        function toggleNotifications() {
+            showNotificationsPanel();
+        }
+
+        function showNotificationsPanel() {
+            const analystNotifications = notifications.filter(n =>
+                n.target === 'analyst' && n.village === ANALYST_VILLAGE
+            ).slice(0, 20);
+           
+            const modal = document.createElement('div');
+            modal.className = 'modal-backdrop';
+            modal.innerHTML = `
+                <div class="bg-white rounded-2xl max-w-md w-full max-h-[80vh] overflow-y-auto">
+                    <div class="p-4 border-b border-gray-200 flex items-center justify-between bg-gradient-to-r from-[#003d7a] to-[#f39200] text-white">
+                        <h3 class="font-semibold">Notifications - ${ANALYST_VILLAGE}</h3>
+                        <button onclick="closeModal()" class="p-1 hover:bg-white/20 rounded">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="p-4 space-y-2">
+                        ${analystNotifications.map(notif => {
+                            const date = new Date(notif.timestamp).toLocaleString('fr-FR');
+                            const typeColors = {
+                                'urgent': 'border-l-4 border-red-500',
+                                'warning': 'border-l-4 border-yellow-500',
+                                'success': 'border-l-4 border-green-500',
+                                'info': 'border-l-4 border-blue-500',
+                                'danger': 'border-l-4 border-red-600'
+                            };
+                            return `
+                                <div class="p-3 bg-gray-50 rounded-lg ${typeColors[notif.type] || 'border-l-4 border-gray-300'}">
+                                    <p class="text-sm">${notif.message}</p>
+                                    <p class="text-xs text-gray-500 mt-1">${date}</p>
+                                    ${notif.reportId ? `
+                                        <button onclick="viewReport('${notif.reportId}')" class="text-xs text-[#003d7a] mt-2 hover:underline">
+                                            Voir le signalement →
+                                        </button>
+                                    ` : ''}
+                                </div>
+                            `;
+                        }).join('') || '<p class="text-gray-500 text-center py-4">Aucune notification</p>'}
+                    </div>
+                </div>
+            `;
+            document.getElementById('modalContainer').appendChild(modal);
+           
+            notifications.forEach(n => {
+                if (n.target === 'analyst' && n.village === ANALYST_VILLAGE) {
+                    n.read = true;
+                }
+            });
+            localStorage.setItem(NOTIFICATIONS_KEY, JSON.stringify(notifications));
+            updateNotifications();
+        }
+
+        function viewReport(reportId) {
+            closeModal();
+            openDetail(reportId);
+        }
+
+        // ==================== GESTION DES TIMERS (48h) ====================
+        function startTimers() {
+            if (timerInterval) clearInterval(timerInterval);
+           
+            timerInterval = setInterval(() => {
+                const villageReports = getReportsByVillage();
+                const now = new Date();
+               
+                villageReports.forEach(report => {
+                    if (report.status === 'en-attente' || report.status === 'en-cours') {
+                        const reportDate = new Date(report.date);
+                        const elapsedHours = (now - reportDate) / (1000 * 60 * 60);
+                        report.timeRemaining = Math.max(0, 48 - elapsedHours);
+                       
+                        if (report.timeRemaining <= 12 && report.timeRemaining > 0) {
+                            notifyAll(report.id, 'deadline_warning');
+                        } else if (report.timeRemaining <= 0) {
+                            report.timeRemaining = 0;
+                            notifyAll(report.id, 'deadline_exceeded');
+                        }
+                    }
+                });
+               
+                updateTimeBanner();
+                updateDisplay();
+            }, 60000);
+        }
+
+        function updateTimeBanner() {
+            const villageReports = getReportsByVillage();
+            const urgentReports = villageReports.filter(r =>
+                (r.status === 'en-attente' || r.status === 'en-cours') &&
+                r.timeRemaining < 12 &&
+                r.timeRemaining > 0
+            );
+           
+            const banner = document.getElementById('timeLimitBanner');
+            const timerDisplay = document.getElementById('timerDisplay');
+           
+            if (urgentReports.length > 0) {
+                banner.classList.remove('hidden');
+                const nearestDeadline = Math.min(...urgentReports.map(r => r.timeRemaining));
+                const hours = Math.floor(nearestDeadline);
+                const minutes = Math.floor((nearestDeadline - hours) * 60);
+                timerDisplay.textContent = `${hours}h ${minutes.toString().padStart(2, '0')}`;
+               
+                if (nearestDeadline < 6) {
+                    timerDisplay.className = 'font-mono font-bold text-lg timer-critical';
+                } else {
+                    timerDisplay.className = 'font-mono font-bold text-lg timer-warning';
+                }
+            } else {
+                banner.classList.add('hidden');
+            }
+        }
+
+        function getTimerClass(timeRemaining) {
+            if (timeRemaining < 6) return 'timer-critical';
+            if (timeRemaining < 12) return 'timer-warning';
+            return 'timer-normal';
+        }
+
+        // ==================== HISTORIQUE ====================
+        function addToHistory(reportId, action, details) {
+            const report = reports.find(r => r.id === reportId);
+            const history = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+            history.unshift({
+                id: Date.now().toString(),
+                reportId,
+                action,
+                details,
+                village: report ? report.village : ANALYST_VILLAGE,
+                timestamp: new Date().toISOString(),
+                analyst: currentUser ? currentUser.nom : 'Analyste'
+            });
+            localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+            updateHistory();
+        }
+
+        function updateHistory() {
+            const history = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+            const container = document.getElementById('historyLogs');
+           
+            if (!container) return;
+
+            const villageHistory = history.filter(h => h.village === ANALYST_VILLAGE).slice(0, 20);
+
+            container.innerHTML = villageHistory.map(item => {
+                const date = new Date(item.timestamp).toLocaleString('fr-FR');
+                return `
+                    <div class="p-3 bg-gray-50 rounded-lg border-l-4 border-[#003d7a] hover:shadow-md transition">
+                        <p class="text-xs text-gray-500">${date}</p>
+                        <p class="text-sm font-medium mt-1">${item.action}</p>
+                        <p class="text-xs text-gray-600 mt-1">${item.details}</p>
+                        <p class="text-xs text-[#003d7a] mt-1 font-mono">${item.reportId}</p>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function toggleHistorySidebar() {
+            const sidebar = document.getElementById('historySidebar');
+            sidebar.classList.toggle('translate-x-full');
+        }
+
+        // ==================== FILTRES ====================
+        function filterReports() {
+            const search = document.getElementById('searchInput')?.value.toLowerCase() || '';
+            const status = document.getElementById('statusFilter')?.value || '';
+            const urgency = document.getElementById('urgencyFilter')?.value || '';
+            const type = document.getElementById('typeFilter')?.value || '';
+
+            const villageReports = getReportsByVillage();
+
+            const filtered = villageReports.filter(report => {
+                if (search && !report.description.toLowerCase().includes(search) &&
+                    !report.childName.toLowerCase().includes(search) &&
+                    !report.id.toLowerCase().includes(search)) {
+                    return false;
+                }
+                if (status && report.status !== status) return false;
+                if (urgency && report.urgencyLevel !== urgency) return false;
+                if (type && report.incidentType !== type) return false;
+                return true;
+            });
+
+            displayReports(filtered);
+            updateStats();
+        }
+
+        // ==================== AFFICHAGE ====================
+        function updateDisplay() {
+            filterReports();
+            updateStats();
+            updateNotifications();
+            updateHistory();
+        }
+
+        function updateStats() {
+            const villageReports = getReportsByVillage();
+           
+            document.getElementById('totalCases').textContent = villageReports.length;
+            document.getElementById('pendingCases').textContent = villageReports.filter(r => r.status === 'en-attente').length;
+            document.getElementById('inReviewCases').textContent = villageReports.filter(r => r.status === 'en-cours').length;
+            document.getElementById('criticalCases').textContent = villageReports.filter(r => r.urgencyLevel === 'critical').length;
+           
+            const reportsCount = villageReports.filter(r => Object.keys(r.reports || {}).length >= 5).length;
+            document.getElementById('reportsProgress').textContent = `${reportsCount}/${villageReports.length}`;
+        }
+
+        function displayReports(reportsToShow) {
+            const container = document.getElementById('reportsList');
+            const noReports = document.getElementById('noReports');
+
+            if (reportsToShow.length === 0) {
+                container.innerHTML = '';
+                noReports.classList.remove('hidden');
+                return;
+            }
+
+            noReports.classList.add('hidden');
+           
+            const sortedReports = [...reportsToShow].sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            container.innerHTML = sortedReports.map(report => {
+                const urgencyColors = {
+                    'critical': 'bg-red-100 text-red-800',
+                    'medium': 'bg-yellow-100 text-yellow-800',
+                    'low': 'bg-green-100 text-green-800'
+                };
+
+                const reportsCompleted = Object.keys(report.reports || {}).length;
+                const progressWidth = (reportsCompleted / 5) * 100;
+                const nextReport = reportOrder[reportsCompleted];
+
+                const date = new Date(report.date).toLocaleDateString('fr-FR', {
+                    day: '2-digit',
+                    month: '2-digit',
+                    year: 'numeric'
+                });
+
+                const timerClass = getTimerClass(report.timeRemaining);
+                const iaAnalysis = report.iaAnalysis;
+
+                return `
+                    <div onclick="openDetail('${report.id}')" class="report-card ${report.status} border-2 border-gray-200 rounded-xl p-5 hover:shadow-xl transition cursor-pointer">
+                        <div class="flex items-start justify-between gap-4">
+                            <div class="flex-1">
+                                <div class="flex items-center gap-2 mb-3 flex-wrap">
+                                    <span class="font-mono font-bold text-[#003d7a]">${report.id}</span>
+                                    <span class="px-3 py-1 rounded-full text-xs font-medium bg-red-100 text-red-800">${report.incidentType}</span>
+                                    <span class="px-3 py-1 rounded-full text-xs font-medium ${urgencyColors[report.urgencyLevel]}">${report.urgencyLevel}</span>
+                                    <span class="status-badge ${report.status}">${getStatusLabel(report.status)}</span>
+                                    ${report.classification ? `
+                                        <span class="px-3 py-1 rounded-full text-xs font-medium bg-[#e8f1f8] text-[#003d7a]">
+                                            ${report.classification === 'valid' ? '✓ Pris en charge' :
+                                              report.classification === 'false' ? '✗ Faux' :
+                                              '⚠ Escalade'}
+                                        </span>
+                                    ` : ''}
+                                </div>
+
+                                <!-- IA Badge -->
+                                ${iaAnalysis ? `
+                                    <div class="mb-2">
+                                        <span class="gravity-score ${iaAnalysis.gravity}">
+                                            IA: ${iaAnalysis.gravity === 'critical' ? 'Critique' : iaAnalysis.gravity === 'medium' ? 'Moyen' : 'Faible'}
+                                        </span>
+                                    </div>
+                                ` : ''}
+
+                                <div class="grid grid-cols-2 gap-4 mb-2 text-sm">
+                                    <div><span class="text-gray-600">Enfant:</span> <span class="font-medium">${report.childName}</span></div>
+                                    <div><span class="text-gray-600">Village:</span> <span class="font-medium">${report.village}</span></div>
+                                    <div><span class="text-gray-600">Date:</span> <span class="font-medium">${date}</span></div>
+                                    <div><span class="text-gray-600">Déclarant:</span> <span class="font-medium">${report.reporter || 'Anonyme'}</span></div>
+                                </div>
+                                <p class="text-sm text-gray-600 line-clamp-2">${report.description}</p>
+                               
+                                <!-- Progress Bar -->
+                                <div class="mt-3">
+                                    <div class="flex items-center justify-between text-xs mb-1">
+                                        <span class="text-gray-600">Progression des rapports</span>
+                                        <span class="font-medium ${reportsCompleted === 5 ? 'text-green-600' : 'text-[#003d7a]'}">${reportsCompleted}/5</span>
+                                    </div>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill" style="width: ${progressWidth}%"></div>
+                                    </div>
+                                    ${nextReport && reportsCompleted < 5 ? `
+                                        <p class="text-xs text-[#f39200] mt-1">Prochain rapport: ${reportLabels[nextReport]}</p>
+                                    ` : ''}
+                                </div>
+
+                                <!-- Timer -->
+                                ${(report.status === 'en-attente' || report.status === 'en-cours') ? `
+                                    <p class="text-xs ${timerClass} mt-2 flex items-center gap-1">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                        </svg>
+                                        ⏰ ${Math.floor(report.timeRemaining)}h ${Math.floor((report.timeRemaining - Math.floor(report.timeRemaining)) * 60)}m restantes
+                                    </p>
+                                ` : ''}
+                            </div>
+                            <button class="px-4 py-2 bg-[#003d7a] text-white hover:bg-[#002856] rounded-xl font-medium text-sm transition">
+                                Analyser
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ==================== VÉRIFICATION DE L'ORDRE DES RAPPORTS ====================
+        function getNextReport(report) {
+            const completedReports = Object.keys(report.reports || {});
+            const completedCount = completedReports.length;
+           
+            if (completedCount >= 5) return null;
+            return reportOrder[completedCount];
+        }
+
+        function isReportLocked(report, reportType) {
+            const completedReports = Object.keys(report.reports || {});
+            const reportIndex = reportOrder.indexOf(reportType);
+           
+            for (let i = 0; i < reportIndex; i++) {
+                if (!completedReports.includes(reportOrder[i])) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        // ==================== DÉTAIL DU SIGNALEMENT ====================
+        function openDetail(reportId) {
+            const report = reports.find(r => r.id === reportId);
+            if (!report) return;
+
+            if (report.village !== ANALYST_VILLAGE) {
+                showToast('error', 'Ce signalement n\'est pas de votre village');
+                return;
+            }
+
+            currentReport = report;
+            addToHistory(reportId, 'Consultation', 'Détails du signalement consultés');
+            updateIASummary(report);
+
+            const completedReports = Object.keys(report.reports || {});
+            const nextReport = getNextReport(report);
+            const iaAnalysis = report.iaAnalysis;
+
+            const modal = document.createElement('div');
+            modal.className = 'modal-backdrop';
+            modal.innerHTML = `
+                <div class="bg-white rounded-2xl max-w-5xl w-full max-h-[90vh] overflow-y-auto">
+                    <!-- En-tête -->
+                    <div class="p-6 border-b border-gray-200 bg-gradient-to-r from-[#003d7a] to-[#f39200] text-white">
+                        <div class="flex items-center justify-between">
+                            <h2 class="text-2xl font-semibold">Signalement ${report.id}</h2>
+                            <span class="px-3 py-1 bg-white/20 rounded-full text-sm">${new Date(report.date).toLocaleString('fr-FR')}</span>
+                        </div>
+                        <div class="flex items-center gap-2 mt-2">
+                            <span class="px-3 py-1 bg-white/20 rounded-full text-sm">${report.village}</span>
+                            <p class="text-sm opacity-90">Déclarant: ${report.reporter || 'Anonyme'}</p>
+                        </div>
+                    </div>
+                   
+                    <div class="p-6 space-y-6">
+                        <!-- Badges -->
+                        <div class="flex gap-2 flex-wrap">
+                            <span class="px-3 py-1 rounded-full text-xs font-medium bg-red-100 text-red-800">${report.incidentType}</span>
+                            <span class="px-3 py-1 rounded-full text-xs font-medium ${report.urgencyLevel === 'critical' ? 'bg-red-100 text-red-800' : 'bg-yellow-100 text-yellow-800'}">${report.urgencyLevel}</span>
+                            <span class="status-badge ${report.status}">${getStatusLabel(report.status)}</span>
+                        </div>
+
+                        <!-- IA Analysis -->
+                        ${iaAnalysis ? `
+                            <div class="ia-analysis-card">
+                                <h4 class="text-lg font-semibold text-[#003d7a] mb-3 flex items-center gap-2">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+                                    </svg>
+                                    Analyse IA
+                                </h4>
+                                <div class="space-y-2">
+                                    <div class="flex items-center gap-2">
+                                        <span class="font-medium">Score de gravité:</span>
+                                        <span class="gravity-score ${iaAnalysis.gravity}">
+                                            ${iaAnalysis.gravity === 'critical' ? 'Critique' : iaAnalysis.gravity === 'medium' ? 'Moyen' : 'Faible'}
+                                        </span>
+                                    </div>
+                                    <div>
+                                        <span class="font-medium">Mots-clés détectés:</span>
+                                        <div class="flex flex-wrap gap-1 mt-1">
+                                            ${iaAnalysis.keywords.map(k => `<span class="keyword-tag">#${k}</span>`).join('')}
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <span class="font-medium">Urgence suggérée:</span>
+                                        <span class="ml-2 px-2 py-1 bg-${iaAnalysis.suggestedUrgency === 'critical' ? 'red' : iaAnalysis.suggestedUrgency === 'medium' ? 'yellow' : 'green'}-100 text-${iaAnalysis.suggestedUrgency === 'critical' ? 'red' : iaAnalysis.suggestedUrgency === 'medium' ? 'yellow' : 'green'}-800 rounded-full text-xs">
+                                            ${iaAnalysis.suggestedUrgency === 'critical' ? 'Critique' : iaAnalysis.suggestedUrgency === 'medium' ? 'Moyen' : 'Faible'}
+                                        </span>
+                                    </div>
+                                    <div>
+                                        <span class="font-medium">Solutions suggérées:</span>
+                                        <ul class="list-disc list-inside text-sm mt-1">
+                                            ${iaAnalysis.solutions.map(s => `<li class="text-gray-600">${s}</li>`).join('')}
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        ` : ''}
+
+                        <!-- Timer d'urgence -->
+                        ${(report.status === 'en-attente' || report.status === 'en-cours') ? `
+                            <div class="bg-${report.timeRemaining < 6 ? 'red' : report.timeRemaining < 12 ? 'yellow' : 'blue'}-50 p-4 rounded-xl border-2 border-${report.timeRemaining < 6 ? 'red' : report.timeRemaining < 12 ? 'yellow' : 'blue'}-200">
+                                <p class="text-${report.timeRemaining < 6 ? 'red' : report.timeRemaining < 12 ? 'yellow' : 'blue'}-600 font-medium flex items-center gap-2">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                    </svg>
+                                    ⏰ Temps restant: ${Math.floor(report.timeRemaining)}h ${Math.floor((report.timeRemaining - Math.floor(report.timeRemaining)) * 60)}m / 48h
+                                </p>
+                            </div>
+                        ` : ''}
+
+                        <!-- Informations -->
+                        <div class="bg-gray-50 p-5 rounded-xl grid grid-cols-2 gap-4">
+                            <div>
+                                <p class="text-sm text-gray-600">Enfant</p>
+                                <p class="font-medium text-lg">${report.childName}</p>
+                            </div>
+                            <div>
+                                <p class="text-sm text-gray-600">Personne mise en cause</p>
+                                <p class="font-medium">${report.allegedPerson || 'Non spécifié'}</p>
+                            </div>
+                            <div>
+                                <p class="text-sm text-gray-600">Village</p>
+                                <p class="font-medium">${report.village}</p>
+                            </div>
+                            <div>
+                                <p class="text-sm text-gray-600">Déclarant</p>
+                                <p class="font-medium">${report.reporter || 'Anonyme'}</p>
+                            </div>
+                        </div>
+
+                        <!-- Historique des statuts -->
+                        <div class="bg-[#e8f1f8] p-4 rounded-xl">
+                            <h4 class="text-sm font-semibold text-[#003d7a] mb-2">Historique du signalement</h4>
+                            <div class="flex items-center gap-2 text-xs">
+                                ${(report.statusHistory || ['En attente']).map((status, index) => `
+                                    <div class="flex items-center">
+                                        <span class="px-2 py-1 bg-blue-100 text-blue-800 rounded-full">${status}</span>
+                                        ${index < (report.statusHistory?.length || 1) - 1 ? '<svg class="w-4 h-4 mx-1 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>' : ''}
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        <!-- Description -->
+                        <div>
+                            <h4 class="text-lg font-semibold text-[#003d7a] mb-3">Description</h4>
+                            <div class="bg-white p-5 rounded-xl border-2 border-gray-200">
+                                <p class="text-sm leading-relaxed">${report.description}</p>
+                            </div>
+                        </div>
+
+                        <!-- Notes confidentielles avec reconnaissance vocale -->
+                        <div class="border-2 border-[#003d7a]/20 rounded-xl p-5 bg-gradient-to-r from-[#e8f1f8] to-white">
+                            <h4 class="text-lg font-semibold text-[#003d7a] mb-4">Notes d'analyse confidentielles</h4>
+                           
+                            <!-- Voice Controls -->
+                            <div class="flex items-center gap-3 mb-4">
+                                <button type="button" onclick="toggleRecording()" id="recordBtn" class="microphone-btn flex items-center gap-2 px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded-xl font-medium transition">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/>
+                                    </svg>
+                                    <span id="recordText">🎤 Notes vocales</span>
+                                </button>
+                               
+                                <div id="recordingIndicator" class="hidden items-center gap-2">
+                                    <div class="recording-wave">
+                                        <span></span><span></span><span></span><span></span><span></span>
+                                    </div>
+                                    <span class="text-sm text-red-500">Enregistrement...</span>
+                                </div>
+                            </div>
+
+                            <div id="liveTranscript" class="min-h-[40px] p-3 bg-white rounded-lg text-sm text-gray-600 italic mb-3 hidden border-2 border-[#003d7a]/20">
+                                Transcription en direct...
+                            </div>
+
+                            <textarea id="confidentialNotes" rows="5" class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-[#003d7a] focus:ring-2 focus:ring-[#003d7a]/20" placeholder="Ajoutez vos observations psychologiques et notes confidentielles...">${report.notes || ''}</textarea>
+                           
+                            <div class="flex justify-end mt-3">
+                                <button onclick="saveNotes('${report.id}')" class="px-4 py-2 bg-[#003d7a] text-white rounded-xl hover:bg-[#002856] transition flex items-center gap-2">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/>
+                                    </svg>
+                                    Sauvegarder les notes
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Classification Actions -->
+                        <div class="border-t pt-6">
+                            <h4 class="text-lg font-semibold text-[#003d7a] mb-4">Classification</h4>
+                            <div class="grid grid-cols-3 gap-3 mb-6">
+                                <button onclick="classify('valid', '${report.id}')" class="px-4 py-4 border-2 border-green-300 hover:bg-green-50 rounded-xl font-medium transition flex flex-col items-center gap-2">
+                                    <span class="text-2xl">✅</span>
+                                    <span>Prise en charge</span>
+                                </button>
+                                <button onclick="classify('false', '${report.id}')" class="px-4 py-4 border-2 border-gray-300 hover:bg-gray-50 rounded-xl font-medium transition flex flex-col items-center gap-2">
+                                    <span class="text-2xl">❌</span>
+                                    <span>Faux signalement</span>
+                                </button>
+                                <button onclick="classify('escalate', '${report.id}')" class="px-4 py-4 border-2 border-[#f39200] hover:bg-orange-50 rounded-xl font-medium transition flex flex-col items-center gap-2">
+                                    <span class="text-2xl">⚠️</span>
+                                    <span>Escalade nécessaire</span>
+                                </button>
+                            </div>
+
+                            <!-- Progression Timeline -->
+                            <div class="mb-6">
+                                <h4 class="text-sm font-medium text-gray-700 mb-3">Progression obligatoire des rapports</h4>
+                                <div class="flex items-center justify-between">
+                                    ${reportOrder.map((type, index) => {
+                                        const isCompleted = completedReports.includes(type);
+                                        const isNext = nextReport === type;
+                                        const isLocked = isReportLocked(report, type);
+                                       
+                                        return `
+                                            <div class="flex flex-col items-center flex-1">
+                                                <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold mb-1
+                                                    ${isCompleted ? 'bg-green-500 text-white' :
+                                                      isNext ? 'bg-[#f39200] text-white animate-pulse' :
+                                                      'bg-gray-200 text-gray-600'}">
+                                                    ${index + 1}
+                                                </div>
+                                                <span class="text-xs text-center ${isLocked ? 'text-gray-400' : 'text-gray-700'}">
+                                                    ${reportLabels[type].split(' ')[0]}
+                                                </span>
+                                            </div>
+                                        `;
+                                    }).join('')}
+                                </div>
+                            </div>
+
+                            <!-- Rapports Word -->
+                            <h4 class="text-lg font-semibold text-[#003d7a] mb-4">Rapports Word (ordre obligatoire)</h4>
+                            <div class="space-y-3">
+                                ${reportOrder.map((type, index) => {
+                                    const isCompleted = completedReports.includes(type);
+                                    const isNext = nextReport === type;
+                                    const isLocked = isReportLocked(report, type);
+                                   
+                                    return `
+                                        <button onclick="${!isLocked ? `openWordReport('${type}', '${report.id}')` : ''}"
+                                            class="w-full px-4 py-3 border-2 rounded-xl font-medium text-left flex items-center justify-between group report-step
+                                            ${isCompleted ? 'border-green-300 bg-green-50 completed' :
+                                              isNext ? 'border-[#f39200] bg-orange-50 current' :
+                                              'border-gray-200'}
+                                            ${isLocked ? 'locked opacity-50 cursor-not-allowed' : 'hover:bg-gray-50'}"
+                                            ${isLocked ? 'disabled' : ''}>
+                                            <div class="flex items-center gap-3">
+                                                <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold
+                                                    ${isCompleted ? 'bg-green-500 text-white' :
+                                                      isNext ? 'bg-[#f39200] text-white' :
+                                                      'bg-gray-200 text-gray-600'}">
+                                                    ${index + 1}
+                                                </span>
+                                                <div>
+                                                    <p class="font-medium">${reportLabels[type]}</p>
+                                                    <p class="text-xs text-gray-500">${wordTemplates[type].sections.length} sections</p>
+                                                </div>
+                                            </div>
+                                            ${isCompleted ?
+                                                '<span class="text-green-600">✓ Complété</span>' :
+                                                isNext ?
+                                                '<span class="text-[#f39200]">À remplir →</span>' :
+                                                '<span class="text-gray-400">🔒 Verrouillé</span>'}
+                                        </button>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+
+                        <!-- Actions finales -->
+                        <div class="flex gap-3 pt-4">
+                            <button onclick="escalateToGovernance('${report.id}')" class="flex-1 bg-[#f39200] hover:bg-[#d97f00] text-white rounded-xl px-4 py-3 font-medium transition flex items-center justify-center gap-2">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>
+                                </svg>
+                                ⬆ Escalader vers Gouvernance
+                            </button>
+                            <button onclick="closeModal()" class="flex-1 px-4 py-3 border-2 border-gray-200 rounded-xl hover:bg-gray-50 font-medium transition">
+                                Fermer
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+           
+            document.getElementById('modalContainer').appendChild(modal);
+           
+            if (!recognition) {
+                initSpeechRecognition();
+            }
+            setupRecognitionHandlers();
+        }
+
+        // ==================== RAPPORTS WORD ====================
+        let currentReportFiles = [];
+
+        function openWordReport(type, reportId) {
+            const report = reports.find(r => r.id === reportId);
+            if (!report) return;
+
+            if (report.village !== ANALYST_VILLAGE) {
+                showToast('error', 'Ce signalement n\'est pas de votre village');
+                return;
+            }
+
+            if (report.status === 'faux') {
+                showToast('error', 'Impossible - Signalement classé comme faux');
+                return;
+            }
+
+            if (isReportLocked(report, type)) {
+                const completed = Object.keys(report.reports || {}).length;
+                const nextType = reportOrder[completed];
+                showToast('error', `Veuillez d'abord compléter le rapport: ${reportLabels[nextType]}`);
+                return;
+            }
+
+            const template = wordTemplates[type];
+            if (!template) return;
+
+            currentReportFiles = [];
+            const existingData = report.reports?.[type] || {};
+
+            const modal = document.createElement('div');
+            modal.className = 'modal-backdrop';
+            modal.innerHTML = `
+                <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto">
+                    <div class="p-6 border-b border-gray-200 bg-gradient-to-r from-[#003d7a] to-[#f39200] text-white">
+                        <h2 class="text-2xl font-semibold">${template.title}</h2>
+                        <p class="text-sm opacity-90 mt-1">Signalement: ${reportId} - ${report.village}</p>
+                        <p class="text-xs opacity-75 mt-1">Rapport ${template.order}/5 - Ordre obligatoire</p>
+                    </div>
+                   
+                    <form onsubmit="generateWordReport(event, '${type}', '${reportId}')" class="p-6 space-y-6">
+                        <!-- Informations automatiques -->
+                        <div class="bg-gray-50 p-4 rounded-xl">
+                            <p class="text-sm text-gray-600 mb-2">Informations pré-remplies :</p>
+                            <div class="grid grid-cols-2 gap-2 text-sm">
+                                <div><span class="font-medium">Enfant:</span> ${report.childName}</div>
+                                <div><span class="font-medium">ID:</span> ${report.id}</div>
+                                <div><span class="font-medium">Village:</span> ${report.village}</div>
+                                <div><span class="font-medium">Date:</span> ${new Date().toLocaleDateString('fr-FR')}</div>
+                                <div><span class="font-medium">Analyste:</span> ${currentUser ? currentUser.nom : 'Analyste'}</div>
+                                <div><span class="font-medium">Progression:</span> ${Object.keys(report.reports || {}).length + 1}/5</div>
+                            </div>
+                        </div>
+
+                        <!-- Sections du rapport -->
+                        ${template.sections.map((section, index) => `
+                            <div class="border-2 border-gray-200 rounded-xl p-4 hover:border-[#003d7a] transition">
+                                <label class="block text-sm font-semibold text-gray-700 mb-2">
+                                    ${index + 1}. ${section}
+                                </label>
+                                <textarea name="section_${index}" rows="3" class="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:border-[#003d7a] focus:ring-2 focus:ring-[#003d7a]/20" placeholder="Rédigez votre analyse..." required>${existingData[`section_${index}`] || ''}</textarea>
+                            </div>
+                        `).join('')}
+
+                        <!-- Upload de fichiers -->
+                        <div class="border-2 border-dashed border-gray-300 rounded-xl p-6">
+                            <label class="block text-sm font-semibold text-gray-700 mb-3">
+                                📎 Documents joints (photos, vidéos, PDF)
+                            </label>
+                            <input type="file" id="wordFileInput" accept="image/*,video/*,.pdf" multiple class="hidden">
+                            <div onclick="document.getElementById('wordFileInput').click()" class="upload-area p-6 rounded-xl text-center cursor-pointer">
+                                <svg class="w-10 h-10 mx-auto text-gray-400 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+                                </svg>
+                                <p class="text-sm text-gray-600">Cliquez pour ajouter des fichiers</p>
+                                <p class="text-xs text-gray-400 mt-1">Images, vidéos, PDF (max 10 fichiers)</p>
+                            </div>
+                            <div id="wordFilePreview" class="mt-4 grid grid-cols-3 gap-3"></div>
+                            ${existingData.files ? `
+                                <div class="mt-3">
+                                    <p class="text-xs font-medium text-gray-600 mb-2">Fichiers existants :</p>
+                                    <div class="flex flex-wrap gap-2">
+                                        ${existingData.files.map(f => `
+                                            <span class="text-xs bg-gray-100 px-2 py-1 rounded">📎 ${f.name}</span>
+                                        `).join('')}
+                                    </div>
+                                </div>
+                            ` : ''}
+                        </div>
+
+                        <!-- Actions -->
+                        <div class="flex gap-3 pt-4">
+                            <button type="button" onclick="closeModal()" class="flex-1 px-4 py-3 border-2 border-gray-200 rounded-xl hover:bg-gray-50 font-medium transition">
+                                Annuler
+                            </button>
+                            <button type="submit" class="flex-1 px-4 py-3 bg-[#003d7a] text-white hover:bg-[#002856] rounded-xl font-medium transition flex items-center justify-center gap-2">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                                </svg>
+                                Valider et télécharger le rapport
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            `;
+           
+            document.getElementById('modalContainer').appendChild(modal);
+            setupWordFileUpload();
+        }
+
+        function setupWordFileUpload() {
+            const fileInput = document.getElementById('wordFileInput');
+            if (!fileInput) return;
+
+            fileInput.addEventListener('change', (e) => {
+                const files = Array.from(e.target.files);
+                handleWordFiles(files);
+            });
+        }
+
+        function handleWordFiles(files) {
+            const filePreview = document.getElementById('wordFilePreview');
+            if (!filePreview) return;
+
+            files.forEach(file => {
+                if (file.size > 10 * 1024 * 1024) {
+                    showToast('error', `Fichier trop grand: ${file.name}`);
+                    return;
+                }
+
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    currentReportFiles.push({
+                        name: file.name,
+                        type: file.type,
+                        data: e.target.result,
+                        size: file.size
+                    });
+                   
+                    const preview = document.createElement('div');
+                    preview.className = 'file-item p-2 rounded-lg text-center';
+                    preview.innerHTML = `
+                        <div class="text-xs truncate">📎 ${file.name}</div>
+                        <div class="text-xs text-gray-400">${(file.size / 1024).toFixed(1)} KB</div>
+                    `;
+                    filePreview.appendChild(preview);
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function generateWordReport(event, type, reportId) {
+            event.preventDefault();
+           
+            const report = reports.find(r => r.id === reportId);
+            if (!report) return;
+
+            if (isReportLocked(report, type)) {
+                showToast('error', 'Ordre des rapports non respecté');
+                closeModal();
+                return;
+            }
+
+            const template = wordTemplates[type];
+            const formData = new FormData(event.target);
+           
+            const reportData = {
+                id: report.id,
+                childName: report.childName,
+                village: report.village,
+                date: new Date().toLocaleDateString('fr-FR'),
+                analyst: currentUser ? currentUser.nom : 'Analyste',
+                sections: {},
+                completedAt: new Date().toISOString()
+            };
+
+            for (let i = 0; i < template.sections.length; i++) {
+                const value = formData.get(`section_${i}`);
+                if (!value || value.trim() === '') {
+                    showToast('error', 'Toutes les sections doivent être remplies');
+                    return;
+                }
+                reportData.sections[`section_${i}`] = value;
+            }
+
+            reportData.files = currentReportFiles;
+
+            if (!report.reports) report.reports = {};
+            report.reports[type] = reportData;
+
+            let docContent = `${template.title}\n`;
+            docContent += `================================\n\n`;
+            docContent += `Signalement: ${report.id}\n`;
+            docContent += `Village: ${report.village}\n`;
+            docContent += `Enfant: ${report.childName}\n`;
+            docContent += `Date du rapport: ${new Date().toLocaleString('fr-FR')}\n`;
+            docContent += `Analyste: ${currentUser ? currentUser.nom : 'Analyste'}\n`;
+            docContent += `Rapport ${template.order}/5\n\n`;
+            docContent += `================================\n\n`;
+
+            template.sections.forEach((section, index) => {
+                docContent += `${index + 1}. ${section}\n`;
+                docContent += `--------------------------------\n`;
+                docContent += `${reportData.sections[`section_${index}`]}\n\n`;
+            });
+
+            if (currentReportFiles.length > 0) {
+                docContent += `\nFichiers joints:\n`;
+                docContent += `--------------------------------\n`;
+                currentReportFiles.forEach(f => {
+                    docContent += `- ${f.name} (${(f.size / 1024).toFixed(1)} KB)\n`;
+                });
+            }
+
+            const blob = new Blob([docContent], { type: 'application/msword' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${type}_${report.id}.doc`;
+            a.click();
+
+            notifyAll(report.id, 'report_added', `Rapport ${reportLabels[type]} ajouté`);
+           
+            const completedCount = Object.keys(report.reports || {}).length;
+            if (completedCount === 5) {
+                report.status = 'cloture';
+                notifyAll(report.id, 'status_change');
+                notifyRegional(report.id, 'report_completed');
+            }
+
+            saveReports();
+            addToHistory(reportId, `Rapport généré: ${reportLabels[type]}`, `Rapport ${template.order}/5 créé`);
+           
+            showToast('success', `Rapport ${reportLabels[type]} validé et téléchargé`);
+            closeModal();
+        }
+
+        // ==================== CLASSIFICATION ====================
+        function classify(type, reportId) {
+            const report = reports.find(r => r.id === reportId);
+            if (!report) return;
+
+            if (report.village !== ANALYST_VILLAGE) {
+                showToast('error', 'Ce signalement n\'est pas de votre village');
+                return;
+            }
+
+            const classificationMap = {
+                'valid': {
+                    status: 'en-cours',
+                    message: 'Prise en charge',
+                    action: 'Signalement pris en charge'
+                },
+                'false': {
+                    status: 'faux',
+                    message: 'Faux signalement',
+                    action: 'Signalement classé comme faux'
+                },
+                'escalate': {
+                    status: 'en-cours',
+                    message: 'Escalade nécessaire',
+                    action: 'Escalade jugée nécessaire'
+                }
+            };
+
+            const action = classificationMap[type];
+            if (action) {
+                report.status = action.status;
+                report.classification = type;
+               
+                if (!report.statusHistory) report.statusHistory = ['En attente'];
+                report.statusHistory.push(getStatusLabel(report.status));
+               
+                notifyAll(reportId, 'classification');
+                notifyAll(reportId, 'status_change');
+                notifyRegional(reportId, 'classification');
+               
+                addToHistory(reportId, `Classification: ${action.message}`, action.action);
+               
+                if (type === 'false') {
+                    showToast('info', 'Signalement classé comme faux - Dossier clôturé');
+                } else {
+                    showToast('success', `Signalement classifié: ${action.message}`);
+                }
+               
+                if (type === 'escalate') {
+                    escalateToGovernance(reportId, true);
+                }
+               
+                saveReports();
+            }
+        }
+
+        // ==================== NOTES ====================
+        function saveNotes(reportId) {
+            const notes = document.getElementById('confidentialNotes')?.value;
+            const report = reports.find(r => r.id === reportId);
+           
+            if (report && notes) {
+                report.notes = notes;
+                saveReports();
+               
+                addToHistory(reportId, 'Notes sauvegardées', 'Notes confidentielles mises à jour');
+                showToast('success', 'Notes sauvegardées');
+            }
+        }
+
+        // ==================== ESCALADE ====================
+        function escalateToGovernance(reportId, fromClassification = false) {
+            const report = reports.find(r => r.id === reportId);
+            if (!report) return;
+
+            if (report.village !== ANALYST_VILLAGE) {
+                showToast('error', 'Ce signalement n\'est pas de votre village');
+                return;
+            }
+
+            report.escalated = true;
+            report.status = 'escalade';
+            report.escalationDate = new Date().toISOString();
+           
+            if (!report.statusHistory) report.statusHistory = ['En attente'];
+            report.statusHistory.push('Escaladé');
+           
+            notifyAll(reportId, 'escalation');
+            notifyRegional(reportId, 'escalation');
+           
+            console.log(`📧 Email envoyé à gouvernance@protection-enfance.org: Signalement ${reportId} (${report.village}) escaladé`);
+           
+            addToHistory(reportId, 'Escalade vers gouvernance', 'Signalement transmis à la gouvernance');
+
+            saveReports();
+            showToast('success', 'Signalement escaladé vers gouvernance');
+        }
+
+        // ==================== FONCTIONS UTILITAIRES ====================
+        function closeModal() {
+            if (recognition && isRecording) {
+                recognition.stop();
+            }
+            document.getElementById('modalContainer').innerHTML = '';
+            document.getElementById('iaSummary').classList.add('hidden');
+        }
+
+        function refreshData() {
+            loadData();
+            showToast('success', 'Données rafraîchies');
+        }
+
+        function showToast(type, message) {
+            const toast = document.createElement('div');
+            toast.className = 'fade-in bg-white border-2 rounded-xl shadow-lg p-4 max-w-md ' +
+                (type === 'success' ? 'border-green-500' :
+                 type === 'error' ? 'border-red-500' :
+                 type === 'warning' ? 'border-yellow-500' :
+                 'border-blue-500');
+           
+            toast.innerHTML = `
+                <div class="flex items-start gap-3">
+                    <svg class="w-6 h-6 ${type === 'success' ? 'text-green-500' : type === 'error' ? 'text-red-500' : type === 'warning' ? 'text-yellow-500' : 'text-blue-500'}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                    </svg>
+                    <div class="flex-1">
+                        <p class="text-sm text-gray-900">${message}</p>
+                    </div>
+                    <button onclick="this.parentElement.parentElement.remove()" class="text-gray-400 hover:text-gray-600">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+                </div>
+            `;
+           
+            document.getElementById('toastContainer').appendChild(toast);
+            setTimeout(() => toast.remove(), 5000);
+        }
+
+        // ==================== INITIALISATION ====================
+        window.onload = function() {
+            loadData();
+            initSpeechRecognition();
+           
+            window.addEventListener('storage', (e) => {
+                if (e.key === STORAGE_KEY) {
+                    reports = JSON.parse(e.newValue || '[]');
+                    updateDisplay();
+                }
+                if (e.key === NOTIFICATIONS_KEY) {
+                    notifications = JSON.parse(e.newValue || '[]');
+                    updateNotifications();
+                }
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (e.ctrlKey && e.key === 'h') {
+                    e.preventDefault();
+                    toggleHistorySidebar();
+                }
+            });
+        };
+    </script>
+</body>
+</html>

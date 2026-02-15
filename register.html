@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inscription - Hack for Hope</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#003d7a',
+                        secondary: '#f5f7fa',
+                        accent: '#e8f1f8',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        .fade-in {
+            animation: fadeIn 0.3s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 via-white to-blue-50">
+    <!-- Header avec lien retour -->
+    <nav class="bg-white shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex items-center justify-between">
+                <a href="index.html" class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full bg-primary flex items-center justify-center">
+                        <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                        </svg>
+                    </div>
+                    <span class="text-xl font-bold text-primary">Hack for Hope</span>
+                </a>
+                <a href="login-auth.html" class="text-primary hover:underline font-medium">
+                    Déjà un compte ? Se connecter
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="min-h-screen flex items-center justify-center p-4 py-12">
+        <div class="w-full max-w-2xl">
+            <!-- Header -->
+            <div class="text-center mb-8">
+                <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-primary mb-6">
+                    <svg class="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/>
+                    </svg>
+                </div>
+                <h1 class="text-4xl mb-3 text-primary font-medium">Créer un compte</h1>
+                <p class="text-gray-600">Rejoignez la plateforme de protection de l'enfance</p>
+            </div>
+
+            <!-- Registration Form -->
+            <div class="bg-white p-8 shadow-lg border-2 border-gray-200 rounded-2xl mb-6">
+                <form id="registerForm" onsubmit="handleRegister(event)" class="space-y-6">
+                    <!-- Personal Information -->
+                    <div>
+                        <h3 class="text-lg font-medium text-primary mb-4">Informations personnelles</h3>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium mb-2">Nom complet *</label>
+                                <input type="text" name="name" required 
+                                    placeholder="Ex: Marie Dubois"
+                                    class="w-full px-4 py-2 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-primary">
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium mb-2">Email *</label>
+                                <input type="email" name="email" required 
+                                    placeholder="prenom.nom@sos.org"
+                                    pattern="[a-zA-Z0-9._%+-]+@sos\.org$"
+                                    title="Veuillez utiliser une adresse email @sos.org"
+                                    class="w-full px-4 py-2 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-primary">
+                                <p class="text-xs text-gray-500 mt-1">Utilisez votre email professionnel @sos.org</p>
+                            </div>
+                        </div>
+
+                        <div class="mt-4">
+                            <label class="block text-sm font-medium mb-2">Téléphone (optionnel)</label>
+                            <input type="tel" name="phone" 
+                                placeholder="+216 XX XXX XXX"
+                                class="w-full px-4 py-2 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-primary">
+                        </div>
+                    </div>
+
+                    <!-- Security -->
+                    <div>
+                        <h3 class="text-lg font-medium text-primary mb-4">Sécurité</h3>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium mb-2">Mot de passe *</label>
+                                <input type="password" name="password" required 
+                                    placeholder="Minimum 8 caractères"
+                                    minlength="8"
+                                    class="w-full px-4 py-2 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-primary">
+                                <p class="text-xs text-gray-500 mt-1">
+                                    Au moins 8 caractères, 1 majuscule, 1 minuscule et 1 chiffre
+                                </p>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium mb-2">Confirmer le mot de passe *</label>
+                                <input type="password" name="confirmPassword" required 
+                                    placeholder="Répétez le mot de passe"
+                                    minlength="8"
+                                    class="w-full px-4 py-2 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-primary">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Role & Assignment -->
+                    <div>
+                        <h3 class="text-lg font-medium text-primary mb-4">Rôle & Affectation</h3>
+                        
+                        <div class="grid grid-cols-1 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium mb-2">Rôle *</label>
+                                <select name="role" required onchange="toggleVillageRegion()"
+                                    class="w-full px-4 py-2 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-primary">
+                                    <option value="">Sélectionnez votre rôle</option>
+                                    <option value="declarant">Déclarant (Mère SOS, Éducateur)</option>
+                                    <option value="psychologist">Analyste (Psychologue)</option>
+                                    <option value="regional_manager">Manager Régional</option>
+                                    <option value="governance">Direction (Bureau National)</option>
+                                </select>
+                            </div>
+
+                            <div id="villageField" class="hidden">
+                                <label class="block text-sm font-medium mb-2">Village SOS *</label>
+                                <select name="village"
+                                    class="w-full px-4 py-2 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-primary">
+                                    <option value="">Sélectionnez votre village</option>
+                                    <option value="Village Gammarth">Village Gammarth</option>
+                                    <option value="Village Mahrès">Village Mahrès</option>
+                                    <option value="Village Siliana">Village Siliana</option>
+                                    <option value="Village Akouda">Village Akouda</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Terms and Conditions -->
+                    <div class="bg-blue-50 border border-blue-200 rounded-xl p-4">
+                        <div class="flex items-start gap-3">
+                            <input type="checkbox" name="terms" required id="termsCheck"
+                                class="mt-1 w-4 h-4 text-primary border-gray-300 rounded focus:ring-primary">
+                            <label for="termsCheck" class="text-sm text-gray-700">
+                                J'accepte les <a href="#" class="text-primary underline">Conditions d'utilisation</a> et la 
+                                <a href="#" class="text-primary underline">Politique de confidentialité</a>. Je comprends que toutes 
+                                les informations seront traitées avec une stricte confidentialité.
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <div class="space-y-3">
+                        <button type="submit" 
+                            class="w-full bg-primary hover:bg-blue-900 text-white py-3 rounded-xl font-medium transition">
+                            Créer mon compte
+                        </button>
+
+                        <div class="text-center text-sm text-gray-600">
+                            Vous avez déjà un compte ? 
+                            <a href="login-auth.html" class="text-primary font-medium hover:underline">Se connecter</a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Footer -->
+            <div class="text-center text-sm text-gray-600">
+                <p>© 2026 SOS Children's Villages • Plateforme de protection de l'enfance</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toastContainer" class="fixed top-4 right-4 z-50 space-y-2"></div>
+
+    <!-- Scripts -->
+    <script src="auth.js"></script>
+    <script>
+        function toggleVillageRegion() {
+            const role = document.querySelector('[name="role"]').value;
+            const villageField = document.getElementById('villageField');
+            const villageSelect = document.querySelector('[name="village"]');
+            
+            if (role === 'declarant' || role === 'psychologist') {
+                // Déclarants et Psychologues sont assignés à un village
+                villageField.classList.remove('hidden');
+                villageSelect.required = true;
+            } else if (role === 'regional_manager') {
+                // Managers régionaux supervisent plusieurs villages
+                villageField.classList.remove('hidden');
+                villageSelect.required = true;
+            } else if (role === 'governance') {
+                // Direction n'a pas besoin de village spécifique
+                villageField.classList.add('hidden');
+                villageSelect.required = false;
+                villageSelect.value = 'Bureau National'; // Valeur par défaut
+            } else {
+                villageField.classList.add('hidden');
+                villageSelect.required = false;
+            }
+        }
+
+        // La fonction handleRegister est définie dans auth.js
+        // Elle gère l'inscription complète avec MySQL
+        
+        // Vérifier si l'utilisateur est déjà connecté
+        window.addEventListener('DOMContentLoaded', async () => {
+            const isAuth = await checkAuth();
+            if (isAuth) {
+                const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+                showToast('info', 'Déjà connecté', 'Redirection vers votre dashboard...');
+                setTimeout(() => {
+                    redirectToDashboard(currentUser.role);
+                }, 1500);
+            }
+        });
+    </script>
+      <!-- Scripts -->
+    <script src="api.js"></script>      <!-- ⬅️ AJOUTEZ CETTE LIGNE EN PREMIER -->
+    <script src="auth.js"></script>
+    <script src="index.js"></script>
+</body>
+</html>

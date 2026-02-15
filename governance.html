@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Direction Nationale - Hack for Hope</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#003d7a',
+                        secondary: '#f5f7fa',
+                        accent: '#e8f1f8',
+                        danger: '#dc2626',
+                        warning: '#f59e0b',
+                        success: '#10b981',
+                        info: '#3b82f6'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 50;
+            padding: 1rem;
+            backdrop-filter: blur(4px);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: #dc2626;
+            color: white;
+            border-radius: 9999px;
+            padding: 0.25rem 0.5rem;
+            font-size: 0.75rem;
+            font-weight: bold;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .status-badge.en-attente {
+            background: #f59e0b;
+            color: white;
+        }
+
+        .status-badge.en-cours {
+            background: #3b82f6;
+            color: white;
+        }
+
+        .status-badge.cloture {
+            background: #10b981;
+            color: white;
+        }
+
+        .status-badge.faux {
+            background: #ef4444;
+            color: white;
+        }
+
+        .status-badge.escalade {
+            background: #8b5cf6;
+            color: white;
+        }
+
+        .village-card {
+            transition: all 0.3s ease;
+            border-left: 4px solid transparent;
+            cursor: pointer;
+        }
+
+        .village-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        .village-badge {
+            padding: 0.25rem 1rem;
+            border-radius: 9999px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: white;
+            display: inline-block;
+        }
+
+        .tab-active {
+            background-color: #003d7a;
+            color: white;
+        }
+        
+        .tab-inactive {
+            background-color: transparent;
+            color: #003d7a;
+        }
+        
+        .tab-inactive:hover {
+            background-color: #f3f4f6;
+        }
+
+        .btn-logout {
+            transition: all 0.3s ease;
+        }
+
+        .btn-logout:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(220, 38, 38, 0.3);
+        }
+
+        .btn-home {
+            transition: all 0.3s ease;
+        }
+
+        .btn-home:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 61, 122, 0.3);
+        }
+
+        .stat-card {
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.2);
+        }
+
+        .color-0 { background: #3b82f6; } /* Bleu */
+        .color-1 { background: #10b981; } /* Vert */
+        .color-2 { background: #f59e0b; } /* Orange */
+        .color-3 { background: #8b5cf6; } /* Violet */
+        .color-4 { background: #ec4899; } /* Rose */
+        .color-5 { background: #14b8a6; } /* Turquoise */
+        .color-6 { background: #f43f5e; } /* Rouge */
+        .color-7 { background: #6366f1; } /* Indigo */
+    </style>
+</head>
+<body class="min-h-screen">
+    <!-- Header -->
+    <header class="bg-white border-b-2 border-gray-200 shadow-sm sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 py-4">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h1 class="text-3xl font-bold bg-gradient-to-r from-primary to-purple-600 bg-clip-text text-transparent">
+                        Direction Nationale
+                    </h1>
+                    <p class="text-gray-600 mt-1" id="nationalSubtitle">Supervision nationale des signalements</p>
+                </div>
+                <div class="flex items-center gap-4">
+                    <div class="relative">
+                        <button onclick="toggleNotifications()" class="p-2 hover:bg-gray-100 rounded-full relative">
+                            <svg class="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+                            </svg>
+                            <span id="notificationBadge" class="notification-badge hidden">0</span>
+                        </button>
+                    </div>
+                    
+                    <!-- Informations utilisateur -->
+                    <div class="text-right">
+                        <p class="text-sm font-medium text-gray-900" id="directorName">Directeur National</p>
+                        <p class="text-xs text-gray-500" id="directorTitle">Direction Générale</p>
+                    </div>
+                    
+                    <!-- Avatar -->
+                    <div class="w-10 h-10 rounded-full bg-gradient-to-r from-primary to-purple-600 text-white flex items-center justify-center font-bold" id="directorInitials">
+                        DN
+                    </div>
+
+                    <!-- Boutons de navigation -->
+                    <div class="flex items-center gap-2 ml-2">
+                        <!-- Bouton Accueil -->
+                        <button onclick="goToHome()" class="btn-home px-4 py-2 bg-primary text-white rounded-xl hover:bg-blue-900 transition flex items-center gap-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+                            </svg>
+                            <span class="text-sm">Accueil</span>
+                        </button>
+
+                        <!-- Bouton Déconnexion -->
+                        <button onclick="logout()" class="btn-logout px-4 py-2 bg-red-500 text-white rounded-xl hover:bg-red-600 transition flex items-center gap-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+                            </svg>
+                            <span class="text-sm">Déconnexion</span>
+                        </button>
+                    </div>
+
+                    <!-- Menu déroulant -->
+                    <div class="relative group">
+                        <button class="p-2 hover:bg-gray-100 rounded-full">
+                            <svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                            </svg>
+                        </button>
+                        <div class="absolute right-0 mt-2 w-48 bg-white rounded-xl shadow-xl border-2 border-gray-200 hidden group-hover:block z-50">
+                            <button onclick="goToHome()" class="w-full text-left px-4 py-3 hover:bg-gray-50 flex items-center gap-2">
+                                <svg class="w-5 h-5 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+                                </svg>
+                                <span class="text-sm">Accueil</span>
+                            </button>
+                            <button onclick="switchToLogin()" class="w-full text-left px-4 py-3 hover:bg-gray-50 flex items-center gap-2">
+                                <svg class="w-5 h-5 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/>
+                                </svg>
+                                <span class="text-sm">Changer de compte</span>
+                            </button>
+                            <button onclick="logout()" class="w-full text-left px-4 py-3 hover:bg-red-50 flex items-center gap-2 rounded-b-xl">
+                                <svg class="w-5 h-5 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+                                </svg>
+                                <span class="text-sm text-red-600">Déconnexion</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 py-8">
+        <!-- Statistiques Nationales -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+            <div class="stat-card bg-gradient-to-br from-blue-50 to-blue-100 border-blue-200 p-6 rounded-2xl shadow-md border-2">
+                <div class="flex items-center gap-3 mb-2">
+                    <div class="w-10 h-10 rounded-full bg-blue-600 flex items-center justify-center">
+                        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+                    </div>
+                    <p class="text-sm text-blue-800 font-medium">Villages</p>
+                </div>
+                <p class="text-3xl text-blue-800 font-medium" id="totalVillages">0</p>
+            </div>
+
+            <div class="stat-card bg-gradient-to-br from-indigo-50 to-indigo-100 border-indigo-200 p-6 rounded-2xl shadow-md border-2">
+                <div class="flex items-center gap-3 mb-2">
+                    <div class="w-10 h-10 rounded-full bg-indigo-600 flex items-center justify-center">
+                        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                    </div>
+                    <p class="text-sm text-indigo-800 font-medium">Total Cas</p>
+                </div>
+                <p class="text-3xl text-indigo-800 font-medium" id="totalCases">0</p>
+            </div>
+
+            <div class="stat-card bg-gradient-to-br from-yellow-50 to-yellow-100 border-yellow-200 p-6 rounded-2xl shadow-md border-2">
+                <div class="flex items-center gap-3 mb-2">
+                    <div class="w-10 h-10 rounded-full bg-yellow-600 flex items-center justify-center">
+                        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    </div>
+                    <p class="text-sm text-yellow-800 font-medium">Cas Actifs</p>
+                </div>
+                <p class="text-3xl text-yellow-800 font-medium" id="activeCases">0</p>
+            </div>
+
+            <div class="stat-card bg-gradient-to-br from-red-50 to-red-100 border-red-200 p-6 rounded-2xl shadow-md border-2">
+                <div class="flex items-center gap-3 mb-2">
+                    <div class="w-10 h-10 rounded-full bg-red-600 flex items-center justify-center">
+                        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                    </div>
+                    <p class="text-sm text-red-800 font-medium">Critiques</p>
+                </div>
+                <p class="text-3xl text-red-800 font-medium" id="criticalCases">0</p>
+            </div>
+        </div>
+
+        <!-- Filtres par village (générés dynamiquement) -->
+        <div class="bg-white rounded-2xl shadow-md mb-8">
+            <div class="p-4 border-b border-gray-200">
+                <div class="flex gap-4 overflow-x-auto pb-2" id="villageTabs">
+                    <!-- Les onglets seront générés dynamiquement -->
+                </div>
+            </div>
+
+            <div class="p-6">
+                <!-- Statistiques par village -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 mb-8" id="villagesStats">
+                    <!-- Les cartes des villages seront ajoutées dynamiquement -->
+                </div>
+
+                <!-- Graphique de répartition -->
+                <div class="mb-8">
+                    <h3 class="text-lg font-medium text-primary mb-4">Répartition des cas par village</h3>
+                    <div class="bg-white p-4 rounded-xl border-2 border-gray-200">
+                        <canvas id="villageChart" class="w-full h-80"></canvas>
+                    </div>
+                </div>
+
+                <!-- Liste des signalements -->
+                <h3 class="text-lg font-medium text-primary mb-4">Signalements</h3>
+                <div class="space-y-3" id="incidents-list"></div>
+                <div id="noIncidents" class="text-center py-12 text-gray-500 hidden">
+                    <svg class="w-16 h-16 mx-auto text-gray-300 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                    </svg>
+                    <p>Aucun signalement trouvé</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Notification Panel -->
+    <div id="notificationPanel" class="fixed right-4 top-20 w-96 bg-white rounded-2xl shadow-xl border-2 border-gray-200 hidden z-50">
+        <div class="p-4 border-b border-gray-200 bg-gradient-to-r from-primary to-purple-600 text-white rounded-t-2xl">
+            <h3 class="font-semibold">Notifications Nationales</h3>
+        </div>
+        <div id="notificationsList" class="max-h-96 overflow-y-auto p-4 space-y-2"></div>
+    </div>
+
+    <!-- Modal Container -->
+    <div id="modalContainer"></div>
+
+    <script src="direction.js"></script>
+</body>
+</html>

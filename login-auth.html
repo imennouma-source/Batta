@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Connexion - SOS Villages d'Enfants</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#163260',
+                        secondary: '#00aeef',
+                        accent: '#f04e69',
+                        lightblue: '#e8f7fd',
+                        lightpink: '#fef0f3',
+                    }
+                }
+            }
+        }
+    </script>
+    <script src="api.js"></script>
+    <script src="auth.js"></script>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        .fade-in {
+            animation: fadeIn 0.3s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .role-card {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .role-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px rgba(22, 50, 96, 0.15);
+        }
+        .role-card.selected {
+            border-color: #00aeef;
+            background: linear-gradient(135deg, #e8f7fd 0%, #ffffff 100%);
+            transform: scale(1.03);
+            box-shadow: 0 8px 16px rgba(0, 174, 239, 0.3);
+        }
+        .role-card.selected .role-icon {
+            background: linear-gradient(135deg, #00aeef 0%, #163260 100%);
+        }
+        .role-card.selected .role-icon svg {
+            color: white;
+        }
+    </style>
+</head>
+<body class="bg-white">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-md sticky top-0 z-50 border-b-2 border-lightblue">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <!-- Logo -->
+                <div class="flex items-center gap-3">
+                    <div class="w-14 h-14 rounded-2xl bg-white flex items-center justify-center shadow-lg p-2">
+                        <img src="image.png" 
+                             alt="SOS Children's Villages Logo" 
+                             class="w-full h-full object-contain">
+                    </div>
+                    <div>
+                        <h1 class="text-2xl font-bold text-primary">Hack for Hope</h1>
+                        <p class="text-xs text-secondary font-medium">SOS Villages d'Enfants</p>
+                    </div>
+                </div>
+                
+                <!-- Navigation Links -->
+                <div class="hidden md:flex items-center gap-4">
+                    <a href="index.html" class="px-6 py-2.5 text-primary hover:text-secondary transition-all font-medium">
+                        Accueil
+                    </a>
+                    <a href="register.html" class="px-6 py-2.5 bg-secondary text-white rounded-2xl hover:bg-primary transition-all font-semibold shadow-lg">
+                        S'inscrire
+                    </a>
+                </div>
+
+                <!-- Mobile Menu Button -->
+                <button id="mobileMenuBtn" class="md:hidden p-2 rounded-xl hover:bg-lightblue">
+                    <svg class="w-6 h-6 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div id="mobileMenu" class="hidden md:hidden border-t border-lightblue bg-white">
+            <div class="px-4 py-4 space-y-3">
+                <a href="index.html" class="block w-full px-4 py-2.5 text-center text-primary hover:bg-lightblue transition-all font-medium rounded-2xl">
+                    Accueil
+                </a>
+                <a href="register.html" class="block w-full px-4 py-2.5 text-center bg-secondary text-white rounded-2xl hover:bg-primary transition-all font-semibold">
+                    S'inscrire
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Toast Container -->
+    <div id="toastContainer" class="fixed top-4 right-4 z-50 space-y-2"></div>
+
+    <!-- Main Content -->
+    <div class="min-h-screen bg-gradient-to-b from-lightblue to-white py-12 px-4">
+        <div class="max-w-6xl mx-auto">
+            
+            <!-- Titre -->
+            <div class="text-center mb-12">
+                <div class="inline-block mb-4">
+                    <span class="text-accent text-5xl font-bold">━━</span>
+                </div>
+                <h1 class="text-4xl font-bold text-primary mb-3">Connexion</h1>
+                <p class="text-xl text-gray-600">Choisissez votre rôle pour accéder à votre espace dédié</p>
+            </div>
+
+            <!-- Cartes des rôles -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
+                <!-- Déclarant -->
+                <div id="role-declarant" class="role-card bg-white rounded-2xl shadow-lg p-6 border-2 border-gray-200"
+                     onclick="selectRole('declarant')">
+                    <div class="role-icon w-16 h-16 bg-gradient-to-br from-secondary to-blue-100 rounded-full flex items-center justify-center mb-4 mx-auto">
+                        <svg class="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 100 100">
+                            <circle cx="50" cy="20" r="12"/>
+                            <path d="M50 35 L45 55 L42 75 L48 75 L50 60 L52 75 L58 75 L55 55 Z"/>
+                        </svg>
+                    </div>
+                    <h2 class="text-lg font-bold mb-2 text-primary text-center">Déclarant</h2>
+                    <p class="text-xs text-secondary font-semibold mb-1 text-center">Mères SOS, Éducateurs</p>
+                    <p class="text-xs text-gray-600 text-center">Créer et suivre les signalements</p>
+                    <input type="radio" name="selectedRole" value="declarant" class="hidden">
+                </div>
+
+                <!-- Analyste (Psychologue) -->
+                <div id="role-psychologist" class="role-card bg-white rounded-2xl shadow-lg p-6 border-2 border-gray-200"
+                     onclick="selectRole('psychologist')">
+                    <div class="role-icon w-16 h-16 bg-gradient-to-br from-secondary to-blue-100 rounded-full flex items-center justify-center mb-4 mx-auto">
+                        <svg class="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 100 100">
+                            <circle cx="30" cy="20" r="10"/>
+                            <path d="M30 32 L25 52 L22 70 L28 70 L30 50 L32 70 L38 70 L35 52 Z"/>
+                            <circle cx="70" cy="20" r="10"/>
+                            <path d="M70 32 L65 52 L62 70 L68 70 L70 50 L72 70 L78 70 L75 52 Z"/>
+                        </svg>
+                    </div>
+                    <h2 class="text-lg font-bold mb-2 text-primary text-center">Analyste</h2>
+                    <p class="text-xs text-secondary font-semibold mb-1 text-center">Psychologues</p>
+                    <p class="text-xs text-gray-600 text-center">Analyser et traiter les cas</p>
+                    <input type="radio" name="selectedRole" value="psychologist" class="hidden">
+                </div>
+
+                <!-- Manager Régional -->
+                <div id="role-regional_manager" class="role-card bg-white rounded-2xl shadow-lg p-6 border-2 border-gray-200"
+                     onclick="selectRole('regional_manager')">
+                    <div class="role-icon w-16 h-16 bg-gradient-to-br from-secondary to-blue-100 rounded-full flex items-center justify-center mb-4 mx-auto">
+                        <svg class="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 100 100">
+                            <path d="M35 45 L50 30 L65 45 L65 70 L35 70 Z"/>
+                            <rect x="44" y="55" width="12" height="15"/>
+                            <circle cx="50" cy="58" r="5" fill="#f04e69"/>
+                        </svg>
+                    </div>
+                    <h2 class="text-lg font-bold mb-2 text-primary text-center">Manager Régional</h2>
+                    <p class="text-xs text-secondary font-semibold mb-1 text-center">Responsables régionaux</p>
+                    <p class="text-xs text-gray-600 text-center">Superviser une région</p>
+                    <input type="radio" name="selectedRole" value="regional_manager" class="hidden">
+                </div>
+
+                <!-- Direction -->
+                <div id="role-governance" class="role-card bg-white rounded-2xl shadow-lg p-6 border-2 border-gray-200"
+                     onclick="selectRole('governance')">
+                    <div class="role-icon w-16 h-16 bg-gradient-to-br from-secondary to-blue-100 rounded-full flex items-center justify-center mb-4 mx-auto">
+                        <svg class="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 100 100">
+                            <circle cx="20" cy="25" r="8"/>
+                            <path d="M20 35 L17 50 L14 65 L20 65 L22 50 L26 65 L24 50 Z"/>
+                            <circle cx="40" cy="25" r="8"/>
+                            <path d="M40 35 L37 50 L34 65 L40 65 L42 50 L46 65 L44 50 Z"/>
+                            <circle cx="60" cy="25" r="8"/>
+                            <path d="M60 35 L57 50 L54 65 L60 65 L62 50 L66 65 L64 50 Z"/>
+                            <circle cx="80" cy="25" r="8"/>
+                            <path d="M80 35 L77 50 L74 65 L80 65 L82 50 L86 65 L84 50 Z"/>
+                        </svg>
+                    </div>
+                    <h2 class="text-lg font-bold mb-2 text-primary text-center">Direction</h2>
+                    <p class="text-xs text-secondary font-semibold mb-1 text-center">Bureau National</p>
+                    <p class="text-xs text-gray-600 text-center">Vue globale et décisions</p>
+                    <input type="radio" name="selectedRole" value="governance" class="hidden">
+                </div>
+            </div>
+
+            <!-- Formulaire de connexion -->
+            <div class="max-w-md mx-auto bg-white rounded-2xl shadow-xl p-8 border-2 border-lightblue">
+                <h2 class="text-2xl font-bold text-center mb-6 text-primary">Connectez-vous</h2>
+                
+                <form id="loginForm" onsubmit="handleLoginWithRole(event)">
+                    <!-- Champ caché pour le rôle sélectionné -->
+                    <input type="hidden" name="selectedRole" id="selectedRoleInput" value="">
+                    
+                    <div class="mb-5">
+                        <label class="block text-sm font-semibold text-primary mb-2">Email</label>
+                        <input type="email" name="email" required
+                               class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-secondary focus:border-secondary transition-all"
+                               placeholder="prenom.nom@sos.org">
+                        <p class="text-xs text-gray-500 mt-2">Utilisez votre email @sos.org</p>
+                    </div>
+
+                    <div class="mb-5">
+                        <label class="block text-sm font-semibold text-primary mb-2">Mot de passe</label>
+                        <input type="password" name="password" required
+                               class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-secondary focus:border-secondary transition-all"
+                               placeholder="••••••••">
+                    </div>
+
+                    <div class="flex items-center justify-between mb-6">
+                        <label class="flex items-center cursor-pointer">
+                            <input type="checkbox" name="remember" class="rounded text-secondary border-gray-300 focus:ring-secondary">
+                            <span class="ml-2 text-sm text-gray-600">Se souvenir de moi</span>
+                        </label>
+                        <a href="#" class="text-sm text-secondary hover:text-primary font-medium transition-colors">Mot de passe oublié ?</a>
+                    </div>
+
+                    <button type="submit" 
+                            class="w-full bg-gradient-to-r from-secondary to-primary text-white py-3 rounded-xl font-bold hover:shadow-lg transition-all flex items-center justify-center transform hover:scale-105">
+                        Se connecter
+                    </button>
+
+                    <p class="text-center text-sm text-gray-600 mt-6">
+                        Pas encore de compte ? 
+                        <a href="register.html" class="text-secondary hover:text-primary font-semibold transition-colors">S'inscrire</a>
+                    </p>
+                </form>
+            </div>
+
+            <!-- Rôle sélectionné (affiché pour feedback) -->
+            <div id="selectedRoleDisplay" class="text-center mt-6 hidden">
+                <div class="inline-block bg-white rounded-xl shadow-md px-6 py-3 border-2 border-secondary">
+                    <p class="text-sm text-gray-600">
+                        Rôle sélectionné : <span id="selectedRoleName" class="font-bold text-secondary"></span>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-primary text-white py-8 relative overflow-hidden">
+        <div class="absolute top-0 left-0 w-full h-2 bg-secondary"></div>
+        
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="text-center">
+                <div class="flex items-center justify-center gap-3 mb-4">
+                    <div class="w-10 h-10 rounded-2xl bg-white flex items-center justify-center shadow-lg p-2">
+                        <img src="image.png" 
+                             alt="SOS Children's Villages Logo" 
+                             class="w-full h-full object-contain">
+                    </div>
+                    <h3 class="text-xl font-bold">Hack for Hope</h3>
+                </div>
+                <p class="text-gray-300 mb-2 text-sm">
+                    © 2026 SOS Villages d'Enfants Tunisie - Tous droits réservés
+                </p>
+            </div>
+        </div>
+        
+        <!-- Decorative Elements -->
+        <div class="absolute bottom-5 left-5 w-20 h-20 bg-secondary opacity-10 rounded-full"></div>
+        <div class="absolute top-5 right-5 w-16 h-16 bg-accent opacity-10 rounded-full"></div>
+    </footer>
+
+    <script>
+        let selectedRole = null;
+
+        function selectRole(role) {
+            // Enlever la sélection précédente
+            document.querySelectorAll('.role-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            
+            // Ajouter la sélection à la carte cliquée
+            const selectedCard = document.getElementById(`role-${role}`);
+            selectedCard.classList.add('selected');
+            
+            // Mettre à jour le rôle sélectionné
+            selectedRole = role;
+            
+            // Mettre à jour le champ caché
+            document.getElementById('selectedRoleInput').value = role;
+            
+            // Afficher le rôle sélectionné
+            const roleLabels = {
+                'declarant': 'Déclarant',
+                'psychologist': 'Analyste (Psychologue)',
+                'regional_manager': 'Manager Régional',
+                'governance': 'Direction'
+            };
+            
+            document.getElementById('selectedRoleName').textContent = roleLabels[role];
+            document.getElementById('selectedRoleDisplay').classList.remove('hidden');
+        }
+
+        async function handleLoginWithRole(event) {
+            event.preventDefault();
+            
+            const form = event.target;
+            const selectedRole = document.getElementById('selectedRoleInput').value;
+            
+            if (!selectedRole) {
+                showToast('error', 'Rôle non sélectionné', 'Veuillez d\'abord sélectionner votre rôle');
+                return;
+            }
+            
+            const submitButton = form.querySelector('button[type="submit"]');
+            const originalText = submitButton.innerHTML;
+            
+            // Désactiver le bouton
+            submitButton.disabled = true;
+            submitButton.innerHTML = `
+                <svg class="animate-spin h-5 w-5 text-white mx-auto" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+            `;
+            
+            try {
+                const formData = new FormData(form);
+                const email = formData.get('email');
+                const password = formData.get('password');
+                const rememberMe = formData.get('remember') === 'on';
+                
+                console.log('🔐 Tentative de connexion avec le rôle:', selectedRole);
+                
+                // Appel API avec le rôle sélectionné
+                const response = await api.login({
+                    email: email,
+                    password: password,
+                    role: selectedRole
+                });
+                
+                console.log('✅ Connexion réussie:', response);
+                
+                // Vérifier que le rôle correspond
+                if (response.user.role !== selectedRole) {
+                    showToast('error', 'Accès refusé', `Vous n'avez pas le rôle "${selectedRole}". Vous êtes ${getRoleLabel(response.user.role)}.`);
+                    return;
+                }
+                
+                showToast('success', 'Connexion réussie', `Bienvenue ${response.user.name} !`);
+                
+                // Attendre un peu
+                await new Promise(resolve => setTimeout(resolve, 1500));
+                
+                // Rediriger vers le dashboard approprié
+                redirectToDashboard(response.user.role);
+                
+            } catch (error) {
+                console.error('❌ Erreur de connexion:', error);
+                
+                let errorMessage = 'Une erreur est survenue';
+                if (error.message.includes('401') || error.message.includes('Invalid credentials')) {
+                    errorMessage = 'Email ou mot de passe incorrect';
+                } else if (error.message.includes('role')) {
+                    errorMessage = 'Rôle non autorisé pour ce compte';
+                } else {
+                    errorMessage = error.message;
+                }
+                
+                showToast('error', 'Erreur de connexion', errorMessage);
+                
+            } finally {
+                // Réactiver le bouton
+                submitButton.disabled = false;
+                submitButton.innerHTML = originalText;
+            }
+        }
+
+        // Menu mobile
+        document.getElementById('mobileMenuBtn').addEventListener('click', function() {
+            const mobileMenu = document.getElementById('mobileMenu');
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        // Initialisation
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('✅ Page de login chargée');
+            
+            // Vérifier si déjà connecté
+            if (isAuthenticated()) {
+                const user = UserManager.getUser();
+                showToast('info', 'Déjà connecté', 'Redirection vers votre dashboard...');
+                setTimeout(() => redirectToDashboard(user.role), 1500);
+            }
+        });
+    </script>
+</body>
+</html>

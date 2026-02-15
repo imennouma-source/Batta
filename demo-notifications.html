@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Système de Notifications - Hack for Hope</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#003d7a',
+            secondary: '#f5f7fa',
+            accent: '#e8f1f8',
+            border: '#e5e7eb',
+            'muted-foreground': '#6b7280'
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .line-clamp-2 {
+      overflow: hidden;
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(0, 0, 0, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 1rem;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .fade-in {
+      animation: fadeIn 0.3s ease-out;
+    }
+  </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-white">
+
+  <!-- Container principal -->
+  <div id="app">
+    <div id="declarantDashboard"></div>
+    <div id="analystDashboard"></div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed top-4 right-4 z-50 space-y-2"></div>
+
+  <!-- Modal Container -->
+  <div id="modalContainer"></div>
+
+  <!-- Scripts -->
+  <script>
+    // ================================================================
+    // MOCK DATA ET UTILITAIRES
+    // ================================================================
+    
+    // Mock users
+    const mockUsers = [
+      {
+        id: 'user-1',
+        name: 'Marie Dubois',
+        email: 'marie@example.com',
+        role: 'declarant',
+        village: 'Village Gammarth'
+      },
+      {
+        id: 'user-2',
+        name: 'Dr. Sophie Martin',
+        email: 'sophie@example.com',
+        role: 'psychologist',
+        village: 'Village Gammarth'
+      },
+      {
+        id: 'user-3',
+        name: 'Dr. Ahmed Ben Ali',
+        email: 'ahmed@example.com',
+        role: 'psychologist',
+        village: 'Village Gammarth'
+      },
+      {
+        id: 'user-4',
+        name: 'John Smith',
+        email: 'john@example.com',
+        role: 'declarant',
+        village: 'Village Mahrès'
+      },
+      {
+        id: 'user-5',
+        name: 'Dr. Leila Trabelsi',
+        email: 'leila@example.com',
+        role: 'psychologist',
+        village: 'Village Mahrès'
+      }
+    ];
+
+    // Mock incidents
+    window.mockIncidents = [];
+
+    // Initialize localStorage
+    if (!localStorage.getItem('users')) {
+      localStorage.setItem('users', JSON.stringify(mockUsers));
+    }
+
+    // Utilitaires
+    window.formatDate = function(dateString) {
+      const date = new Date(dateString);
+      return date.toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' });
+    };
+
+    window.formatDateTime = function(dateString) {
+      const date = new Date(dateString);
+      return date.toLocaleString('fr-FR', { 
+        day: '2-digit', 
+        month: 'short', 
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+    };
+
+    window.getTypeBadge = function(type) {
+      const badges = {
+        'health': '<span class="px-3 py-1 rounded-full text-xs font-medium bg-red-100 text-red-800">Santé</span>',
+        'behavior': '<span class="px-3 py-1 rounded-full text-xs font-medium bg-purple-100 text-purple-800">Comportement</span>',
+        'violence': '<span class="px-3 py-1 rounded-full text-xs font-medium bg-red-100 text-red-800">Violence</span>',
+        'neglect': '<span class="px-3 py-1 rounded-full text-xs font-medium bg-orange-100 text-orange-800">Négligence</span>',
+        'emotional': '<span class="px-3 py-1 rounded-full text-xs font-medium bg-pink-100 text-pink-800">Émotionnel</span>',
+        'educational': '<span class="px-3 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">Éducatif</span>'
+      };
+      return badges[type] || '';
+    };
+
+    window.getUrgencyBadge = function(urgency) {
+      const badges = {
+        'critical': '<span class="px-3 py-1 rounded-full text-xs font-medium bg-red-100 text-red-800">Critique</span>',
+        'medium': '<span class="px-3 py-1 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">Moyen</span>',
+        'low': '<span class="px-3 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-800">Faible</span>'
+      };
+      return badges[urgency] || '';
+    };
+
+    window.getStatusBadge = function(status) {
+      const badges = {
+        'pending': '<span class="px-3 py-1 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">En attente</span>',
+        'in_review': '<span class="px-3 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">En cours</span>',
+        'closed': '<span class="px-3 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">Clôturé</span>'
+      };
+      return badges[status] || '';
+    };
+
+    window.showToast = function(type, title, message) {
+      const toast = document.createElement('div');
+      toast.className = 'fade-in bg-white border-2 rounded-xl shadow-lg p-4 max-w-md ' +
+        (type === 'success' ? 'border-green-500' : type === 'error' ? 'border-red-500' : type === 'warning' ? 'border-yellow-500' : 'border-blue-500');
+
+      const icons = {
+        success: '<svg class="w-6 h-6 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>',
+        error: '<svg class="w-6 h-6 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>',
+        warning: '<svg class="w-6 h-6 text-yellow-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>',
+        info: '<svg class="w-6 h-6 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>'
+      };
+
+      toast.innerHTML = `
+        <div class="flex items-start gap-3">
+          ${icons[type]}
+          <div class="flex-1">
+            <p class="font-medium text-sm text-gray-900">${title}</p>
+            <p class="text-sm text-gray-600">${message}</p>
+          </div>
+          <button onclick="this.parentElement.parentElement.remove()" class="text-gray-400 hover:text-gray-600">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+          </button>
+        </div>
+      `;
+
+      document.getElementById('toastContainer').appendChild(toast);
+      setTimeout(() => toast.remove(), 5000);
+    };
+
+    window.closeModal = function(modalId) {
+      const modal = document.getElementById(modalId);
+      if (modal) {
+        modal.remove();
+      }
+    };
+
+    window.logout = function() {
+      localStorage.removeItem('currentUser');
+      location.reload();
+    };
+
+    // Lock system functions (placeholders)
+    window.isIncidentLocked = function(incident) {
+      return incident.lockedBy !== null;
+    };
+
+    window.canEditIncident = function(incident, userId) {
+      if (!incident.lockedBy) return true;
+      return incident.lockedBy === userId;
+    };
+
+    window.lockIncident = function(incidentId, userId) {
+      const incident = window.mockIncidents.find(i => i.id === incidentId);
+      if (incident && !incident.lockedBy) {
+        incident.lockedBy = userId;
+        incident.lockedAt = new Date().toISOString();
+      }
+    };
+
+    window.unlockIncident = function(incidentId, userId) {
+      const incident = window.mockIncidents.find(i => i.id === incidentId);
+      if (incident && incident.lockedBy === userId) {
+        incident.lockedBy = null;
+        incident.lockedAt = null;
+      }
+    };
+
+    window.openAnalystIncidentDetail = function(incidentId) {
+      console.log('Opening incident:', incidentId);
+    };
+  </script>
+
+  <!-- Charger notifications.js -->
+  <script src="notifications.js"></script>
+
+  <!-- Charger declarant.js -->
+  <script src="declarant.js"></script>
+
+  <!-- Initialisation -->
+  <script>
+    // Simuler un utilisateur connecté (déclarant)
+    const currentUser = mockUsers[0]; // Marie Dubois
+    localStorage.setItem('currentUser', JSON.stringify(currentUser));
+
+    // Afficher le dashboard
+    window.renderDeclarantDashboard();
+  </script>
+
+    <!-- Scripts -->
+    <script src="api.js"></script>      <!-- ⬅️ AJOUTEZ CETTE LIGNE EN PREMIER -->
+    <script src="auth.js"></script>
+    <script src="index.js"></script>
+</body>
+</html>
